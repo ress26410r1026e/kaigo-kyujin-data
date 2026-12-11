@@ -1,2 +1,8 @@
 # kaigo-kyujin-data
-Encrypted job listing data for the care training job search page
+
+介護の研修受講生向け「介護士の求人検索」で使うファイルの置き場です。
+
+- `app.js`：検索画面のプログラム（ホームページの「求人検索」ページから読み込みます）
+- `data.enc.json`：求人データ（パスワードで暗号化済み。パスワードがないと読めません）
+
+データは管理画面で編集した内容をもとに、毎週月曜の朝に自動で更新されます。
