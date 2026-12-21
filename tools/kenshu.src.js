@@ -143,14 +143,14 @@ return `<article class="crs ${x.k}${past?' past':''}" data-id="${esc(x.id)}">
 <h3>${esc(x.name)}</h3><p class="org">${esc(x.org)}</p>
 <dl>${x.sched?`<dt>日程</dt><dd>${esc(x.sched)}</dd>`:''}${x.apply?`<dt>申込</dt><dd>${esc(x.apply)}</dd>`:''}${x.fee?`<dt>受講料</dt><dd>${esc(x.fee)}</dd>`:''}${x.cap?`<dt>定員</dt><dd>${esc(x.cap)}</dd>`:''}${x.qual?`<dt>対象</dt><dd>${esc(x.qual)}</dd>`:''}</dl>
 ${x.note?`<div class="nt">${esc(x.note)}</div>`:''}
-<div class="foot"><span>${esc(x.src)}</span>${KIT.favBtn(x.id,on)}<a href="${esc(x.u)}" target="_blank" rel="noopener">掲載元を見る</a></div></article>`}
+<div class="foot">${KIT.favBtn(x.id,on)}${KIT.srcBox([{u:x.u,src:x.src}])}</div></article>`}
 function cell(x){return `<div class="tg"><span class="k">${esc(KS[x.k])}</span><span>${esc(x.r?x.c:'県外の事業者')}</span><span>${x.tsushin?'通信＋スクーリング':'通学'}</span></div>
 <div class="t">${x.start?esc(jd(x.start))+' 開講'+(x.end?'〜'+esc(jd(x.end)):''):'開講日：施設に問い合わせ'}</div>
 <div class="hl">会場：${esc(whereText(x))}</div>
 <div class="o">${esc(x.org)}／${esc(x.name)}</div>
 ${x.sched?`<div class="r"><b>日程</b>${esc(x.sched)}</div>`:''}${x.apply?`<div class="r"><b>申込</b>${esc(x.apply)}</div>`:''}
 ${x.fee?`<div class="r"><b>受講料</b>${esc(x.fee)}</div>`:''}${x.cap?`<div class="r"><b>定員</b>${esc(x.cap)}</div>`:''}${x.qual?`<div class="r"><b>対象</b>${esc(x.qual)}</div>`:''}
-<div class="u">${esc(x.src)}：${esc(x.u)}</div>`}
+${KIT.cellSrc([{u:x.u,src:x.src}])}`}
 function render(){
   if(!started)return;
   shown=D.filter(match);

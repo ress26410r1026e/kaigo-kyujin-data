@@ -80,7 +80,7 @@ function render(){
 <h3>${esc(j.n)}</h3><p class="org">${esc(j.o)}${j.a?'／'+esc(j.a):''}</p>
 ${qualBox(j)}
 <dl><dt>給与</dt><dd class="pay">${esc(j.p)}</dd><dt>仕事</dt><dd>${esc(j.d)}</dd></dl>
-<div class="foot"><span class="${j.f?'':'old'}">掲載元の更新日：${esc(j.up)}${j.f?'':'（要確認）'}</span>${KIT.favBtn(j._id,fv.has(j._id))}<a href="${esc(j.u)}" target="_blank" rel="noopener">掲載元を見る（${esc(j.src)}）</a></div>
+<div class="foot"><span class="${j.f?'':'old'}">掲載元の更新日：${esc(j.up)}${j.f?'':'（要確認）'}</span>${KIT.favBtn(j._id,fv.has(j._id))}${KIT.srcBox([{u:j.u,src:j.src}])}</div>
 </article>`}).join(''):'<div class="empty">条件に合う求人がありません。条件を減らすか、「資格要件がはっきりしない求人も表示」にチェックを入れてください。</div>';
   counts();
 }
@@ -91,7 +91,7 @@ function cell(j){const f=fieldOf(j);return `<div class="tg">${f!=='s'?'<span cla
 <div class="hl">${esc(qtxt(j))}</div>${j.qn?`<div class="r">${esc(j.qn)}</div>`:''}
 <div class="r"><b>給与</b>${esc(j.p)}</div>
 <div class="r"><b>仕事</b>${esc(j.d)}</div>
-<div class="u">掲載元の更新日：${esc(j.up)}${j.f?'':'（要確認）'}　${esc(j.src)}：${esc(j.u)}</div>`}
+${KIT.cellSrc([{u:j.u,src:j.src}],'掲載元の更新日：'+esc(j.up)+(j.f?'':'（要確認）'))}`}
 $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;const on=fv.toggle(b.dataset.fav);KIT.setFav(b,on);ga('kyujin_fav',{on:on?1:0});if($('#favonly').checked&&!on)render();else counts()});
 $('#favonly').addEventListener('change',render);
 ROOT.querySelectorAll('.kit-go,.kit-dl').forEach(btn=>btn.addEventListener('click',()=>{

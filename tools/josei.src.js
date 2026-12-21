@@ -168,7 +168,7 @@ function card(x){const on=fv.has(x.id);return `<article class="sub" data-id="${e
 <div class="conds">${condsOf(x).map(([c,t])=>`<span class="cd ${c}">${esc(t)}</span>`).join('')}</div>
 <dl><dt>対象者</dt><dd>${br(x.who)}</dd><dt>条件</dt><dd>${br(x.cond)}</dd></dl>
 <details class="more"><summary>申請方法・受付期間・注意を見る</summary><dl><dt>申請方法</dt><dd>${br(x.apply)}</dd><dt>受付期間</dt><dd>${br(x.period)}</dd>${x.note?`<dt>注意</dt><dd>${br(x.note)}</dd>`:''}</dl></details>
-<div class="foot"><span>${upText(x)}</span>${KIT.favBtn(x.id,on)}${links(x)}</div>
+<div class="foot"><span>${upText(x)}</span>${KIT.favBtn(x.id,on)}${KIT.srcBox(x.links||[{u:x.u,src:x.src}])}</div>
 </article>`}
 function render(){
   shown=D.filter(match);
@@ -187,7 +187,7 @@ function cell(x){return `<div class="tg"><span class="k">${esc(KD[x.kind]||'')}<
 ${x.scope?`<div class="r"><b>範囲</b>${esc(x.scope)}</div>`:''}
 <div class="r"><b>申請</b>${esc(x.apply)}</div>
 <div class="r"><b>期間</b>${esc(x.period)}</div>
-<div class="u">${(x.links||[{u:x.u,src:x.src}]).map(l=>esc((l.label?l.label+'：':'')+l.src+'：'+l.u)).join('<br>')}</div>`}
+${KIT.cellSrc(x.links||[{u:x.u,src:x.src}])}`}
 
 $('#list').addEventListener('click',e=>{
   const b=e.target.closest('[data-fav]');if(b){const on=fv.toggle(b.dataset.fav);KIT.setFav(b,on);ga('josei_fav',{on:on?1:0});if($('#favonly').checked&&!on)render();else counts();return}

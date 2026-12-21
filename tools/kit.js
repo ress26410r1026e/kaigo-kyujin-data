@@ -21,6 +21,11 @@ const css=`
 .kitr .kit-print .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .kitr .kit-go{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:8px 20px;border:0;border-radius:10px;background:#e8553e;color:#fff;cursor:pointer}
 .kitr .kit-print small{color:var(--sub);font-size:13px}
+.kitr .kit-src{display:grid;gap:8px;width:100%}
+.kitr .kit-qr{display:flex;gap:10px;align-items:center}
+.kitr .kit-qr img{width:76px;height:76px;flex:none;image-rendering:pixelated;border:1px solid #eee;border-radius:4px;background:#fff}
+.kitr .kit-qr a{color:#e8553e;font-weight:700;font-size:14px}
+.kitr .kit-url{display:block;font-size:12px;color:var(--sub);word-break:break-all;line-height:1.4;margin-top:2px}
 .kitr .kit-ai{font-size:12px!important;opacity:.85;margin:8px 0 0!important;line-height:1.5}
 .kitr .kit-dl{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:8px 20px;border:2px solid #e8553e;border-radius:10px;background:#fff;color:#e8553e;cursor:pointer}
 .kitr .kit-dl:focus-visible{outline:3px solid #e8553e;outline-offset:2px}
@@ -43,7 +48,8 @@ const css=`
 .kitpv .pp{width:194mm;height:281mm;background:#fff;box-shadow:0 2px 10px rgb(0 0 0/.2);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,minmax(0,1fr)) 5mm;gap:2mm;overflow:hidden}
 .kitpv .cell{border:.35mm solid #8a7d92;border-radius:2mm;padding:2.2mm 2.8mm;overflow:hidden;font-size:12pt;line-height:1.32;display:flex;flex-direction:column;gap:.6mm;position:relative;word-break:break-word}
 .kitpv .cell.blank{border:.3mm dashed #ddd}
-.kitpv .cell.cut::after{content:"…続きは掲載元で確認";position:absolute;right:0;bottom:0;background:#fff;padding:0 2mm;font-size:7pt;color:#8a5a00}
+.kitpv .cell .cb{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:.6mm;position:relative}
+.kitpv .cell .cb.cut::after{content:"…続きは掲載元で確認";position:absolute;right:0;bottom:0;background:#fff;padding:0 1mm;font-size:7pt;color:#8a5a00}
 .kitpv .cell .tg{display:flex;flex-wrap:wrap;gap:1mm;font-size:.78em}
 .kitpv .cell .tg span{border:.25mm solid #8a7d92;border-radius:1mm;padding:0 1.2mm;white-space:nowrap}
 .kitpv .cell .tg .k{background:#fff0e3;border-color:#b4560f;color:#b4560f;font-weight:700}
@@ -58,7 +64,11 @@ const css=`
 .kitpv .cell .qq.c2{background:#e2efff;border-color:#5b8fd0;color:#1f4f8a}
 .kitpv .cell .qq.c3{background:#dcf3ef;border-color:#3ea592;color:#11604f}
 .kitpv .cell .qq.c4{background:#efedf2;border-color:#9a93a3;color:#4a4352}
-.kitpv .cell .u{font-size:.7em;color:#5f5468;word-break:break-all;margin-top:auto;padding-top:.6mm;border-top:.25mm dashed #ccc}
+.kitpv .cell .u{flex:none;font-size:6.5pt;line-height:1.3;color:#5f5468;word-break:break-all;padding-top:.8mm;border-top:.25mm dashed #ccc}
+.kitpv .cell .kq{display:flex;gap:2mm;align-items:flex-end;justify-content:space-between}
+.kitpv .cell .kq+.kq{margin-top:1mm}
+.kitpv .cell .kq span{flex:1;min-width:0;word-break:break-all}
+.kitpv .cell img.q{width:17mm;height:17mm;flex:none;image-rendering:pixelated}
 .kitpv .pf{grid-column:1/-1;font-size:8pt;color:#5f5468;display:flex;justify-content:space-between;align-items:center}
 @media print{
  html,body{background:#fff!important}
@@ -121,7 +131,8 @@ function panelCounts(root,c){for(const k in c){const el=root.querySelector(`[dat
 
 /* A4に8件の印刷画面 */
 let pageStyle=null,openState=false;
-function fit(cell){let s=12;cell.style.fontSize=s+'pt';while(cell.scrollHeight>cell.clientHeight+1&&s>6.5){s-=.5;cell.style.fontSize=s+'pt'}if(cell.scrollHeight>cell.clientHeight+1)cell.classList.add('cut')}
+function fit(cell){const cb=cell.querySelector('.cb')||cell;const u=cb.querySelector(':scope>.u');if(u&&cb!==cell)cell.appendChild(u);
+  let s=12;cb.style.fontSize=s+'pt';while(cb.scrollHeight>cb.clientHeight+1&&s>6.5){s-=.5;cb.style.fontSize=s+'pt'}if(cb.scrollHeight>cb.clientHeight+1)cb.classList.add('cut')}
 function closeUI(){const pv=document.querySelector('.kitpv');if(pv)pv.remove();if(pageStyle){pageStyle.remove();pageStyle=null}document.body.classList.remove('kit-printing');document.documentElement.style.overflow='';openState=false;window.dispatchEvent(new Event('scroll'))}
 window.addEventListener('popstate',()=>{if(openState)closeUI()});
 function openPrint(o){
@@ -132,7 +143,7 @@ function openPrint(o){
   if(!n)h+=`<p class="none">印刷するものがありません。${o.label.includes('お気に入り')?'一覧の「♡ お気に入り」を押して選んでから、もう一度ひらいてください。':'条件を変えてから、もう一度ひらいてください。'}</p>`;
   for(let p=0;p<pages;p++){
     h+='<section class="pp">';
-    for(let i=0;i<8;i++){const it=o.items[p*8+i];h+=it?`<article class="cell">${o.cell(it)}</article>`:'<div class="cell blank"></div>'}
+    for(let i=0;i<8;i++){const it=o.items[p*8+i];h+=it?`<article class="cell"><div class="cb">${o.cell(it)}</div></article>`:'<div class="cell blank"></div>'}
     h+=`<div class="pf"><span>${esc(o.title)}　印刷日：${ds}</span><span>作成：乗京　${p+1} / ${pages}</span></div></section>`;
   }
   h+='</div>';
@@ -180,7 +191,17 @@ async function downloadPdf(pv,o,ymd){
   }catch(e){prog.textContent='PDFを作れませんでした。「印刷する」から「PDFに保存」を選んでください。'}
   finally{pg.style.zoom=z;dlb.disabled=false;busy=false}
 }
+/* QRコード（掲載元のURL） */
+const qrCache={};
+function qrSrc(u){
+  if(qrCache[u])return qrCache[u];
+  let s=u;try{s=encodeURI(decodeURI(u))}catch(e){}
+  try{const q=qrcode(0,'M');q.addData(s);q.make();return qrCache[u]=q.createDataURL(4,2)}catch(e){return ''}
+}
+const qrImg=(u,cls)=>{const d=qrSrc(u);return d?`<img class="${cls||''}" src="${d}" alt="掲載元のQRコード" width="76" height="76">`:''};
+function srcBox(list){return `<div class="kit-src">${list.map(l=>`<div class="kit-qr">${qrImg(l.u)}<div><a href="${esc(l.u)}" target="_blank" rel="noopener">掲載元を見る（${esc(l.label?l.label+'：':'')}${esc(l.src||'')}）</a><span class="kit-url">${esc(l.u)}</span></div></div>`).join('')}</div>`}
+function cellSrc(list,pre){return `<div class="u">${pre?`<div>${pre}</div>`:''}${list.map(l=>`<div class="kq"><span>${esc(l.label?l.label+'：':'')}${esc(l.src||'')}<br>${esc(l.u)}</span>${qrImg(l.u,'q')}</div>`).join('')}</div>`}
 const ai='<p class="kit-ai">※ この検索の情報は、AI（Claude）を使って公開されている資料から集めて整理しています。内容は必ず掲載元で確かめてください。</p>';
 function addAi(root){const h=root.querySelector('header .wrap');if(h&&!h.querySelector('.kit-ai'))h.insertAdjacentHTML('beforeend',ai)}
-return{addAi,esc,style,nav,wire,favs,favBtn,setFav,printPanel,panelCounts,openPrint};
+return{srcBox,cellSrc,addAi,esc,style,nav,wire,favs,favBtn,setFav,printPanel,panelCounts,openPrint};
 })();
