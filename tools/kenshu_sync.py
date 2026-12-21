@@ -8,7 +8,7 @@
       昨年度の4月1日より前に始まった講座を外し、暗号化して kenshu.enc.json に書く。
 調査結果の形：講座の配列、または {"items":[...]}。各講座のキーは
   k(sho=初任者研修/jitsu=実務者研修/kanwa=緩和型ヘルパー) org name area venue tsushin apply start end
-  sched qual fee cap no hp src srcu shitei note
+  sched qual fee cap no hp src srcu shitei note fac(日程なしの施設・教室なら true)
 """
 import base64, datetime, hashlib, json, os, re, secrets, sys
 
@@ -62,6 +62,7 @@ def norm(x):
     for k in ["org", "name", "area", "venue", "apply", "start", "end", "sched", "qual", "fee", "cap", "no", "hp", "src", "srcu", "shitei", "note"]:
         x[k] = str(x.get(k) or "").strip()
     x["tsushin"] = bool(x.get("tsushin"))
+    x["fac"] = bool(x.get("fac"))
     x["c"] = city(x["area"])
     x["r"] = REG.get(x["c"], "")
     hp = re.sub(r"^http//", "http://", x["hp"].replace(" ", ""))
@@ -100,7 +101,7 @@ def main():
     fy = today.year if today.month >= 4 else today.year - 1
     first = f"{fy - 1}-04-01"
     keep = sorted((x for x in items.values() if (x["start"] or "9999") >= first[: len(x["start"]) or 10]),
-                  key=lambda x: (x["start"], x["k"], x["c"], x["org"]))
+                  key=lambda x: (x["start"] or "9999", x["k"], x["c"], x["org"]))
     payload = json.dumps({"at": f"{today.year}年{today.month}月{today.day}日", "from": first, "items": keep}, ensure_ascii=False).encode()
     salt, iv = secrets.token_bytes(16), secrets.token_bytes(12)
     ct = AESGCM(key(pw, salt)).encrypt(iv, payload, None)

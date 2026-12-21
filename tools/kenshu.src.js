@@ -88,12 +88,12 @@ ROOT.innerHTML=`<div class="wrap">${KIT.nav(ROOT,'kenshu')}</div>
 <div class="grp"><span>地域</span><div class="chips" id="regs"></div></div>
 <div class="grp"><span>市町</span><div><select id="city" aria-label="市町"><option value="">すべての市町</option></select></div></div>
 <div class="grp"><span>受け方</span><div class="chips" id="styles"></div></div>
-<div class="grp"><span>そのほか</span><div><label class="ck"><input type="checkbox" id="favonly"> お気に入り ♥ だけ表示</label><label class="ck"><input type="checkbox" id="outside"> 県外の事業者（通信など）も表示</label></div></div>
+<div class="grp"><span>そのほか</span><div><label class="ck"><input type="checkbox" id="favonly"> お気に入り ♥ だけ表示</label><label class="ck"><input type="checkbox" id="outside"> 県外の事業者（通信など）も表示</label><label class="ck"><input type="checkbox" id="nodate" checked> 日程が載っていない実務者研修の施設・教室も表示</label></div></div>
 <div class="grp"><span>キーワード</span><input type="search" id="kw" placeholder="例：ニチイ、土曜、夜間、三宮" aria-label="キーワード"></div>
 </section>
 <details class="info"><summary>このデータについて</summary>
 <p>初任者研修は、兵庫県「介護員養成研修 一般募集状況」（毎月更新の一覧）を令和7年4月指定分から読み取ったものです。「実施地区」は会場ではなく事業者の所在地の場合があります（特に通信で学ぶ講座）。会場は事業者のホームページで確かめてください。通信で学ぶ講座は、主な事業所がある都道府県が指定するため、県の一覧に載らないことがあります。</p>
-<p>実務者研修は、兵庫県「介護福祉士実務者養成施設一覧」の各施設のホームページから、日程が載っていたものを集めました。日程を公開していない施設は入っていません。</p>
+<p>実務者研修は、兵庫県「介護福祉士実務者養成施設一覧」の全施設と、県外で指定を受けて兵庫県内に教室がある大手スクール（ニチイ、土屋ケアカレッジ、カイゴジョブアカデミー、未来ケアカレッジなど）の教室を載せています。ホームページに日程が載っていた講座は開講日つきで、載っていない施設・教室は「開講日：施設に問い合わせ」として、所在地の市町で探せるようにしています。</p>
 <p>緩和型ヘルパーは、各市町のホームページ・チラシ・広報から集めました。</p>
 </details>
 <div class="sum"><div><b id="cnt">0</b> 件 <span class="what" id="what"></span></div><button class="reset" id="reset" type="button">条件をすべて解除</button></div>
@@ -120,7 +120,8 @@ function setRange(q){const f=$('#mfrom'),t=$('#mto');
   render()}
 function match(x){
   const m=(x.start||'').slice(0,7),f=$('#mfrom').value,t=$('#mto').value;
-  if(f&&m<f)return false;if(t&&m>t)return false;
+  if(!x.start){if(!$('#nodate').checked)return false}
+  else{if(f&&m<f)return false;if(t&&m>t)return false}
   if(stt.kinds.size&&!stt.kinds.has(x.k))return false;
   if(!x.r&&!$('#outside').checked)return false;
   if(stt.regs.size&&!stt.regs.has(x.r))return false;
@@ -130,18 +131,19 @@ function match(x){
   const kw=$('#kw').value.trim().toLowerCase();
   if(kw&&![KL[x.k],x.org,x.name,x.area,x.venue,x.sched,x.qual,x.fee,x.c,x.r,x.note].join(' ').toLowerCase().includes(kw))return false;
   return true}
+const whenText=x=>x.start?`${esc(jd(x.start))} 開講${x.end?`<small>〜${esc(jd(x.end))}</small>`:''}`:'開講日：施設に問い合わせ<small>（実務者養成施設・教室）</small>';
 const whereText=x=>(x.venue?x.venue+'（'+x.area+'）':x.area||'会場は掲載元で確認');
-function card(x){const on=fv.has(x.id),past=(x.start||'')<TODAY.slice(0,(x.start||'').length);
+function card(x){const on=fv.has(x.id),past=!!x.start&&x.start<TODAY.slice(0,x.start.length);
 return `<article class="crs ${x.k}${past?' past':''}" data-id="${esc(x.id)}">
 <div class="tags"><span class="tg ${x.k}">${esc(KS[x.k])}</span><span class="tg">${esc(x.r?x.c:'県外の事業者')}</span>${x.r?`<span class="tg">${esc(x.r)}</span>`:''}<span class="tg">${x.tsushin?'通信＋スクーリング':'通学'}</span></div>
-<div class="when">${esc(jd(x.start))} 開講${x.end?`<small>〜${esc(jd(x.end))}</small>`:''}</div>
+<div class="when">${whenText(x)}</div>
 <div class="where">📍 ${esc(whereText(x))}</div>
 <h3>${esc(x.name)}</h3><p class="org">${esc(x.org)}</p>
 <dl>${x.sched?`<dt>日程</dt><dd>${esc(x.sched)}</dd>`:''}${x.apply?`<dt>申込</dt><dd>${esc(x.apply)}</dd>`:''}${x.fee?`<dt>受講料</dt><dd>${esc(x.fee)}</dd>`:''}${x.cap?`<dt>定員</dt><dd>${esc(x.cap)}</dd>`:''}${x.qual?`<dt>対象</dt><dd>${esc(x.qual)}</dd>`:''}</dl>
 ${x.note?`<div class="nt">${esc(x.note)}</div>`:''}
 <div class="foot"><span>${esc(x.src)}</span>${KIT.favBtn(x.id,on)}<a href="${esc(x.u)}" target="_blank" rel="noopener">掲載元を見る</a></div></article>`}
 function cell(x){return `<div class="tg"><span class="k">${esc(KS[x.k])}</span><span>${esc(x.r?x.c:'県外の事業者')}</span><span>${x.tsushin?'通信＋スクーリング':'通学'}</span></div>
-<div class="t">${esc(jd(x.start))} 開講${x.end?'〜'+esc(jd(x.end)):''}</div>
+<div class="t">${x.start?esc(jd(x.start))+' 開講'+(x.end?'〜'+esc(jd(x.end)):''):'開講日：施設に問い合わせ'}</div>
 <div class="hl">会場：${esc(whereText(x))}</div>
 <div class="o">${esc(x.org)}／${esc(x.name)}</div>
 ${x.sched?`<div class="r"><b>日程</b>${esc(x.sched)}</div>`:''}${x.apply?`<div class="r"><b>申込</b>${esc(x.apply)}</div>`:''}
@@ -164,9 +166,9 @@ ROOT.querySelector('.kit-go').addEventListener('click',()=>{
   KIT.openPrint({items,cell,label:{all:'すべて',fav:'お気に入りのみ',shown:'いま表示している条件のもの'}[m],title:'資格取得の研修（兵庫県内）',file:'研修日程'});
 });
 ROOT.querySelectorAll('.months .q button').forEach(b=>b.addEventListener('click',()=>setRange(b.dataset.q)));
-['#mfrom','#mto','#city','#favonly','#outside'].forEach(s=>$(s).addEventListener('change',render));
+['#mfrom','#mto','#city','#favonly','#outside','#nodate'].forEach(s=>$(s).addEventListener('change',render));
 $('#kw').addEventListener('input',render);
-$('#reset').addEventListener('click',()=>{for(const k in stt)stt[k].clear();ROOT.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed','false'));$('#favonly').checked=false;$('#outside').checked=false;$('#kw').value='';$('#city').value='';cityOpts();setRange('3')});
+$('#reset').addEventListener('click',()=>{for(const k in stt)stt[k].clear();ROOT.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed','false'));$('#favonly').checked=false;$('#outside').checked=false;$('#nodate').checked=true;$('#kw').value='';$('#city').value='';cityOpts();setRange('3')});
 KIT.wire(ROOT,()=>{});
 
 const b64d=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
