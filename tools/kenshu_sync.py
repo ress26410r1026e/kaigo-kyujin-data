@@ -31,6 +31,9 @@ REG = {
 }
 CITIES = sorted(REG, key=len, reverse=True)
 JST = datetime.timezone(datetime.timedelta(hours=9))
+_FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kenshu_urlfix.json")
+URLFIX = json.load(open(_FIX, encoding="utf-8")) if os.path.exists(_FIX) else {}
+NOURL = "事業者のホームページのアドレスが確かめられないため、リンク先は兵庫県の一覧です。"
 
 
 def key(pw, salt):
@@ -63,6 +66,14 @@ def norm(x):
     x["r"] = REG.get(x["c"], "")
     hp = re.sub(r"^http//", "http://", x["hp"].replace(" ", ""))
     x["u"] = hp if re.match(r"https?://", hp) else x["srcu"]
+    # 県のPDFから読み取ったURLはハイフン抜けなどの誤りがあるため、確かめた正しいURLに置き換える
+    fixed = URLFIX.get(x["u"], x["u"]) if x["u"] in URLFIX else x["u"]
+    if fixed is None:
+        x["u"] = x["srcu"]
+        if NOURL not in x["note"]:
+            x["note"] = (x["note"] + " " + NOURL).strip()
+    else:
+        x["u"] = fixed
     ident = x["no"] or "|".join([x["org"], x["name"], x["area"], x["start"]])
     x["id"] = hashlib.sha1((x["k"] + "|" + ident).encode()).hexdigest()[:10]
     return x
