@@ -73,7 +73,8 @@ function links(root){
   return [
     ['top','研修サイトのトップ',d.top||'https://link-style.net/kaigokensyu/'],
     ['kyujin','求人検索のトップ',d.kyujin||''],
-    ['josei','助成検索のトップ',d.josei||'']];
+    ['josei','助成検索のトップ',d.josei||''],
+    ['kenshu','研修検索のトップ',d.kenshu||'']];
 }
 function nav(root,here){
   return `<nav class="kit-nav" aria-label="ページの移動"><span class="lb">戻る：</span>${links(root).filter(([k,,u])=>u||k===here).map(([k,t,u])=>k===here

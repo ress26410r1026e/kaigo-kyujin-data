@@ -1,0 +1,204 @@
+/* 資格取得のための研修検索（兵庫県内・乗京さん専用）— 作成：乗京
+   kenshu.html から読み込みます。データは kenshu.enc.json（パスワードで暗号化）。 */
+(function(){
+const ROOT=document.getElementById('kns');if(!ROOT)return;
+const DATA_URL='kenshu.enc.json';
+/*KIT*/
+const esc=KIT.esc;
+if(!document.getElementById('kks-font')){const l=document.createElement('link');l.id='kks-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap';document.head.appendChild(l)}
+const css=`#kns{color-scheme:light;--bg:#fff;--ink:#1c2230;--sub:#556070;--line:#dde3ec;--card:#fff;--band:#24456e;--coral:#e8553e;--chip:#eef2f7;--warn:#8a5a00;--warnbg:#fff3d6;margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+#kns *,#kns{box-sizing:border-box;min-width:0}#kns a{color:inherit}#kns h1,#kns h2,#kns h3{border:0;padding:0;background:none}#kns button{text-transform:none;letter-spacing:normal}
+#kns .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+#kns header{background:var(--band);color:#fff;padding:clamp(22px,4vw,40px) 0 34px;border-radius:16px 16px 0 0}
+#kns header h1{font-size:clamp(24px,4.2vw,38px);line-height:1.15;margin:0 0 8px;font-weight:900}
+#kns header p{margin:0;max-width:64em;color:#dbe6f5;font-size:15px}
+#kns .upd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px}
+#kns .upd button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:6px 18px;border-radius:999px;border:2px solid #fff;background:#fff;color:var(--band);cursor:pointer}
+#kns .upd span{font-size:14px;color:#dbe6f5}
+#kns .shelf{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:-20px 0 0;position:relative;box-shadow:0 6px 24px rgb(10 30 60/.12)}
+#kns .grp{display:grid;grid-template-columns:7.5em 1fr;gap:6px 10px;align-items:start;margin:0 0 12px}
+#kns .grp>span{font-weight:700;font-size:14px;color:var(--sub);padding-top:11px}
+#kns .chips{display:flex;flex-wrap:wrap;gap:8px}
+#kns .chip{appearance:none;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;font:inherit;font-size:15px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+#kns .chip small{font-size:12px;color:var(--sub)}
+#kns .chip[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}#kns .chip[aria-pressed=true] small{color:inherit;opacity:.85}
+#kns .chip.k1[aria-pressed=true]{background:#c2571a;border-color:#c2571a}#kns .chip.k2[aria-pressed=true]{background:#1f6fb2;border-color:#1f6fb2}#kns .chip.k3[aria-pressed=true]{background:#1d8a6f;border-color:#1d8a6f}
+#kns .chip:focus-visible,#kns input:focus-visible,#kns select:focus-visible,#kns .reset:focus-visible,#kns .upd button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+#kns input[type=search],#kns input[type=month],#kns select{font:inherit;font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);color:var(--ink)}
+#kns input[type=search]{width:100%;max-width:30em}
+#kns .months{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#kns .months .q{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+#kns .months .q button{font:inherit;font-size:14px;min-height:38px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;cursor:pointer}
+#kns label.ck{display:inline-flex;gap:8px;align-items:center;min-height:44px;font-size:15px;cursor:pointer;margin-right:14px}
+#kns label.ck input{width:20px;height:20px;accent-color:var(--coral)}
+#kns .sum{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin:22px 0 10px}#kns .sum b{font-size:28px}#kns .sum .what{color:var(--sub);font-size:14px}
+#kns .reset{background:none;border:0;color:var(--coral);font:inherit;font-weight:700;min-height:44px;cursor:pointer;text-decoration:underline}
+#kns .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+#kns .crs{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+#kns .crs.sho{border-left-color:#c2571a}#kns .crs.jitsu{border-left-color:#1f6fb2}#kns .crs.kanwa{border-left-color:#1d8a6f}
+#kns .tags{display:flex;flex-wrap:wrap;gap:6px}
+#kns .tg{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--chip);white-space:nowrap}
+#kns .tg.sho{background:#ffe9d6;color:#8a3d0c;font-weight:700}#kns .tg.jitsu{background:#e2efff;color:#1f4f8a;font-weight:700}#kns .tg.kanwa{background:#dcf3ef;color:#11604f;font-weight:700}
+#kns .when{font-size:20px;font-weight:900;line-height:1.3}#kns .when small{font-size:14px;font-weight:500;color:var(--sub)}
+#kns .where{font-weight:700;font-size:16px}
+#kns .crs h3{margin:0;font-size:16px;line-height:1.4}#kns .org{color:var(--sub);font-size:14px;margin:-2px 0 0}
+#kns dl{margin:0;display:grid;grid-template-columns:4.5em 1fr;gap:3px 10px;font-size:14px}#kns dt{color:var(--sub)}#kns dd{margin:0}
+#kns .past{opacity:.72}#kns .past .when::after{content:"（開講済み）";font-size:13px;font-weight:700;color:var(--sub)}
+#kns .nt{font-size:12px;color:var(--warn);background:var(--warnbg);border-radius:8px;padding:4px 8px}
+#kns .foot{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
+#kns .foot a{color:var(--coral);font-weight:700;min-height:32px;display:inline-flex;align-items:center}
+#kns .empty{padding:40px 16px;text-align:center;color:var(--sub);border:2px dashed var(--line);border-radius:14px}
+#kns details.info{background:var(--chip);border-radius:14px;padding:4px 16px;margin:18px 0}
+#kns details.info summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}#kns details.info p{font-size:14px}
+#kns .note{font-size:13px;color:var(--sub);margin:20px 0 10px;line-height:1.7}
+#kns [hidden]{display:none!important}
+#kns #gate{min-height:70vh;display:grid;place-items:center;padding:24px 16px;background:var(--band);border-radius:16px}
+#kns .gbox{background:#fff;color:var(--ink);border-radius:16px;padding:28px 22px;width:min(100%,420px);display:grid;gap:10px;box-shadow:0 10px 40px rgb(0 0 0/.25)}
+#kns .gbox h1{margin:0;font-size:24px;line-height:1.25}#kns .gbox p{margin:0;font-size:15px}#kns .gbox label{font-weight:700;font-size:14px}
+#kns .gbox input{font:inherit;font-size:18px;min-height:48px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px}
+#kns .gbox button{font:inherit;font-weight:700;font-size:17px;min-height:48px;border:0;border-radius:10px;background:var(--coral);color:#fff;cursor:pointer}
+#kns #gmsg{color:var(--coral);font-weight:700;min-height:1.4em}
+@media(max-width:600px){#kns .grp{grid-template-columns:1fr}#kns .grp>span{padding-top:0}}`;
+{const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)}
+KIT.style();ROOT.classList.add('kitr');
+const KL={kanwa:'緩和型ヘルパー・生活支援サポーター',sho:'介護職員初任者研修',jitsu:'介護福祉士実務者研修'};
+const KS={kanwa:'緩和型ヘルパー',sho:'初任者研修',jitsu:'実務者研修'};
+const KC={kanwa:'k3',sho:'k1',jitsu:'k2'};
+const REGS=['神戸','阪神','東播磨','北播磨','中播磨','西播磨','但馬','丹波','淡路'];
+const fv=KIT.favs('kns-fav');
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date(),THIS=now.getFullYear()+'-'+pad(now.getMonth()+1),TODAY=THIS+'-'+pad(now.getDate());
+const fyStart=y=>y+'-04',fyEnd=y=>(y+1)+'-03';
+const FY=now.getMonth()>=3?now.getFullYear():now.getFullYear()-1;
+const addM=(m,n)=>{let[y,mm]=m.split('-').map(Number);mm+=n;while(mm>12){mm-=12;y++}while(mm<1){mm+=12;y--}return y+'-'+pad(mm)};
+const jd=s=>{if(!s)return '';const p=s.split('-').map(Number);return p.length>=3?`${p[0]}年${p[1]}月${p[2]}日`:`${p[0]}年${p[1]}月`};
+
+ROOT.innerHTML=`<div class="wrap">${KIT.nav(ROOT,'kenshu')}</div>
+<div id="gate"><form id="gform" class="gbox" autocomplete="off"><h1>資格取得の研修検索（兵庫県内）</h1><p>乗京さん専用のページです。パスワードを入れてください。</p>
+<label for="gpw">パスワード</label><input id="gpw" type="password" required autocomplete="current-password"><button type="submit" id="gbtn">ひらく</button><p id="gmsg" role="alert"></p></form></div>
+<div id="app" hidden>
+<header><div class="wrap"><h1>資格取得の研修をさがす（兵庫県内）</h1>
+<p>緩和型ヘルパー（生活支援サポーターなど）・介護職員初任者研修・介護福祉士実務者研修の開講日と開講場所をまとめました。開講月の範囲・地域・市町で絞り込めます。</p>
+<div class="upd"><button type="button" id="upd">↻ 更新（最新のデータを読み込む）</button><span id="at"></span></div></div></header>
+<div class="wrap">
+<section class="shelf" aria-label="条件で絞り込む">
+<div class="grp"><span>研修の種類</span><div class="chips" id="kinds"></div></div>
+<div class="grp"><span>開講月</span><div class="months"><input type="month" id="mfrom" aria-label="開講月（から）"> 〜 <input type="month" id="mto" aria-label="開講月（まで）">
+<div class="q"><button type="button" data-q="3">今月から3か月</button><button type="button" data-q="6">今月から半年</button><button type="button" data-q="fy">今年度</button><button type="button" data-q="lfy">昨年度</button><button type="button" data-q="all">すべての月</button></div></div></div>
+<div class="grp"><span>地域</span><div class="chips" id="regs"></div></div>
+<div class="grp"><span>市町</span><div><select id="city" aria-label="市町"><option value="">すべての市町</option></select></div></div>
+<div class="grp"><span>受け方</span><div class="chips" id="styles"></div></div>
+<div class="grp"><span>そのほか</span><div><label class="ck"><input type="checkbox" id="favonly"> お気に入り ♥ だけ表示</label><label class="ck"><input type="checkbox" id="outside"> 県外の事業者（通信など）も表示</label></div></div>
+<div class="grp"><span>キーワード</span><input type="search" id="kw" placeholder="例：ニチイ、土曜、夜間、三宮" aria-label="キーワード"></div>
+</section>
+<details class="info"><summary>このデータについて</summary>
+<p>初任者研修は、兵庫県「介護員養成研修 一般募集状況」（毎月更新の一覧）を令和7年4月指定分から読み取ったものです。「実施地区」は会場ではなく事業者の所在地の場合があります（特に通信で学ぶ講座）。会場は事業者のホームページで確かめてください。通信で学ぶ講座は、主な事業所がある都道府県が指定するため、県の一覧に載らないことがあります。</p>
+<p>実務者研修は、兵庫県「介護福祉士実務者養成施設一覧」の各施設のホームページから、日程が載っていたものを集めました。日程を公開していない施設は入っていません。</p>
+<p>緩和型ヘルパーは、各市町のホームページ・チラシ・広報から集めました。</p>
+</details>
+<div class="sum"><div><b id="cnt">0</b> 件 <span class="what" id="what"></span></div><button class="reset" id="reset" type="button">条件をすべて解除</button></div>
+${KIT.printPanel('')}
+<div class="grid" id="list"></div>
+<p class="note">【この検索について】公開されている資料から読み取った内容です。日程・会場・受講料は変わることがあります。申込や案内の前に、必ず「掲載元を見る」から確かめてください。作成：乗京</p>
+${KIT.nav(ROOT,'kenshu')}
+</div></div>`;
+const $=s=>ROOT.querySelector(s);
+const stt={kinds:new Set(),regs:new Set(),styles:new Set()};
+let D=[],shown=[],started=false;
+function chips(box,items,set,label,cls){
+  const el=$(box);
+  el.innerHTML=items.map(v=>`<button type="button" class="chip ${cls?cls(v):''}" aria-pressed="false" data-v="${esc(v)}">${label(v)}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;
+    if(set.has(v)){set.delete(v);b.setAttribute('aria-pressed','false')}else{set.add(v);b.setAttribute('aria-pressed','true')}
+    if(box==='#regs')cityOpts();render()};
+}
+function cityOpts(){const sel=$('#city'),cur=sel.value;const cs=[...new Set(D.filter(x=>x.r&&(!stt.regs.size||stt.regs.has(x.r))).map(x=>x.c))].sort((a,b)=>a.localeCompare(b,'ja'));
+  sel.innerHTML='<option value="">すべての市町</option>'+cs.map(c=>`<option${c===cur?' selected':''}>${esc(c)}</option>`).join('')}
+function setRange(q){const f=$('#mfrom'),t=$('#mto');
+  if(q==='3'){f.value=THIS;t.value=addM(THIS,2)}else if(q==='6'){f.value=THIS;t.value=addM(THIS,5)}
+  else if(q==='fy'){f.value=fyStart(FY);t.value=fyEnd(FY)}else if(q==='lfy'){f.value=fyStart(FY-1);t.value=fyEnd(FY-1)}else{f.value='';t.value=''}
+  render()}
+function match(x){
+  const m=(x.start||'').slice(0,7),f=$('#mfrom').value,t=$('#mto').value;
+  if(f&&m<f)return false;if(t&&m>t)return false;
+  if(stt.kinds.size&&!stt.kinds.has(x.k))return false;
+  if(!x.r&&!$('#outside').checked)return false;
+  if(stt.regs.size&&!stt.regs.has(x.r))return false;
+  const c=$('#city').value;if(c&&x.c!==c)return false;
+  if(stt.styles.size&&!stt.styles.has(x.tsushin?'t':'g'))return false;
+  if($('#favonly').checked&&!fv.has(x.id))return false;
+  const kw=$('#kw').value.trim().toLowerCase();
+  if(kw&&![KL[x.k],x.org,x.name,x.area,x.venue,x.sched,x.qual,x.fee,x.c,x.r,x.note].join(' ').toLowerCase().includes(kw))return false;
+  return true}
+const whereText=x=>(x.venue?x.venue+'（'+x.area+'）':x.area||'会場は掲載元で確認');
+function card(x){const on=fv.has(x.id),past=(x.start||'')<TODAY.slice(0,(x.start||'').length);
+return `<article class="crs ${x.k}${past?' past':''}" data-id="${esc(x.id)}">
+<div class="tags"><span class="tg ${x.k}">${esc(KS[x.k])}</span><span class="tg">${esc(x.r?x.c:'県外の事業者')}</span>${x.r?`<span class="tg">${esc(x.r)}</span>`:''}<span class="tg">${x.tsushin?'通信＋スクーリング':'通学'}</span></div>
+<div class="when">${esc(jd(x.start))} 開講${x.end?`<small>〜${esc(jd(x.end))}</small>`:''}</div>
+<div class="where">📍 ${esc(whereText(x))}</div>
+<h3>${esc(x.name)}</h3><p class="org">${esc(x.org)}</p>
+<dl>${x.sched?`<dt>日程</dt><dd>${esc(x.sched)}</dd>`:''}${x.apply?`<dt>申込</dt><dd>${esc(x.apply)}</dd>`:''}${x.fee?`<dt>受講料</dt><dd>${esc(x.fee)}</dd>`:''}${x.cap?`<dt>定員</dt><dd>${esc(x.cap)}</dd>`:''}${x.qual?`<dt>対象</dt><dd>${esc(x.qual)}</dd>`:''}</dl>
+${x.note?`<div class="nt">${esc(x.note)}</div>`:''}
+<div class="foot"><span>${esc(x.src)}</span>${KIT.favBtn(x.id,on)}<a href="${esc(x.u)}" target="_blank" rel="noopener">掲載元を見る</a></div></article>`}
+function cell(x){return `<div class="tg"><span class="k">${esc(KS[x.k])}</span><span>${esc(x.r?x.c:'県外の事業者')}</span><span>${x.tsushin?'通信＋スクーリング':'通学'}</span></div>
+<div class="t">${esc(jd(x.start))} 開講${x.end?'〜'+esc(jd(x.end)):''}</div>
+<div class="hl">会場：${esc(whereText(x))}</div>
+<div class="o">${esc(x.org)}／${esc(x.name)}</div>
+${x.sched?`<div class="r"><b>日程</b>${esc(x.sched)}</div>`:''}${x.apply?`<div class="r"><b>申込</b>${esc(x.apply)}</div>`:''}
+${x.fee?`<div class="r"><b>受講料</b>${esc(x.fee)}</div>`:''}${x.cap?`<div class="r"><b>定員</b>${esc(x.cap)}</div>`:''}${x.qual?`<div class="r"><b>対象</b>${esc(x.qual)}</div>`:''}
+<div class="u">${esc(x.src)}：${esc(x.u)}</div>`}
+function render(){
+  if(!started)return;
+  shown=D.filter(match);
+  $('#cnt').textContent=shown.length;
+  const f=$('#mfrom').value,t=$('#mto').value;
+  $('#what').textContent=(f||t)?`（開講月：${f?jd(f):'はじめ'}〜${t?jd(t):'おわり'}）`:'（すべての月）';
+  const lim=300;
+  $('#list').innerHTML=shown.length?shown.slice(0,lim).map(card).join('')+(shown.length>lim?`<div class="empty">ほかに ${shown.length-lim} 件あります。条件を絞り込んでください（印刷にはすべて入ります）。</div>`:''):'<div class="empty">条件に合う講座がありません。開講月の範囲を広げるか、条件を減らしてください。</div>';
+  counts()}
+function counts(){KIT.panelCounts(ROOT,{all:D.length,fav:D.filter(x=>fv.has(x.id)).length,shown:shown.length})}
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;const on=fv.toggle(b.dataset.fav);KIT.setFav(b,on);if($('#favonly').checked&&!on)render();else counts()});
+ROOT.querySelector('.kit-go').addEventListener('click',()=>{
+  const m=(ROOT.querySelector('[name=kitpm]:checked')||{}).value||'shown';
+  const items=m==='all'?D:m==='fav'?D.filter(x=>fv.has(x.id)):shown;
+  KIT.openPrint({items,cell,label:{all:'すべて',fav:'お気に入りのみ',shown:'いま表示している条件のもの'}[m],title:'資格取得の研修（兵庫県内）',file:'研修日程'});
+});
+ROOT.querySelectorAll('.months .q button').forEach(b=>b.addEventListener('click',()=>setRange(b.dataset.q)));
+['#mfrom','#mto','#city','#favonly','#outside'].forEach(s=>$(s).addEventListener('change',render));
+$('#kw').addEventListener('input',render);
+$('#reset').addEventListener('click',()=>{for(const k in stt)stt[k].clear();ROOT.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed','false'));$('#favonly').checked=false;$('#outside').checked=false;$('#kw').value='';$('#city').value='';cityOpts();setRange('3')});
+KIT.wire(ROOT,()=>{});
+
+const b64d=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const fetchData=()=>fetch(DATA_URL+'?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
+async function unlock(pass,p){
+  const enc=new TextEncoder();
+  const base=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(p.salt),iterations:p.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(p.iv)},key,b64d(p.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function open(d){
+  D=d.items||[];$('#at').textContent='データの更新日：'+(d.at||'不明')+'（'+jd((d.from||'').slice(0,7))+'以降に始まる講座・全'+D.length+'件）';
+  $('#gate').hidden=true;$('#app').hidden=false;
+  const n=k=>D.filter(x=>x.k===k).length;
+  chips('#kinds',['kanwa','sho','jitsu'],stt.kinds,k=>`${esc(KL[k])}<small>${n(k)}件</small>`,k=>KC[k]);
+  chips('#regs',REGS.filter(r=>D.some(x=>x.r===r)),stt.regs,r=>esc(r));
+  chips('#styles',['g','t'],stt.styles,v=>v==='g'?'通学':'通信＋スクーリング');
+  for(const k in stt)for(const v of stt[k])ROOT.querySelector(`.chip[data-v="${v}"]`)?.setAttribute('aria-pressed','true');
+  cityOpts();
+  if(!started){started=true;setRange('3')}else render();
+}
+let PW='';
+$('#gform').addEventListener('submit',async e=>{
+  e.preventDefault();const msg=$('#gmsg'),btn=$('#gbtn');btn.disabled=true;msg.textContent='確認しています…';
+  try{const p=await fetchData();const d=await unlock($('#gpw').value,p);PW=$('#gpw').value;try{sessionStorage.setItem('knspw',PW)}catch(_){}open(d)}
+  catch(err){msg.textContent=err===0?'データを読み込めませんでした。時間をおいて開き直してください。':'パスワードが違います。'}
+  finally{btn.disabled=false}
+});
+$('#upd').addEventListener('click',async()=>{const b=$('#upd');b.disabled=true;b.textContent='読み込んでいます…';
+  try{const d=await unlock(PW,await fetchData());open(d);b.textContent='✓ 最新のデータです'}catch(e){b.textContent='読み込めませんでした（もう一度押す）'}
+  setTimeout(()=>{b.disabled=false;b.textContent='↻ 更新（最新のデータを読み込む）'},2500)});
+let saved=null;try{saved=sessionStorage.getItem('knspw')}catch(_){}
+if(saved)fetchData().then(p=>unlock(saved,p)).then(d=>{PW=saved;open(d)}).catch(()=>{});
+})();
