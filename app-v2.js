@@ -2343,6 +2343,7 @@ const css=`
 .kitpv .pages{padding:16px;display:grid;justify-content:center;gap:16px}
 .kitpv .none{background:#fff;border-radius:12px;padding:24px;font-size:16px;max-width:560px}
 .kitpv .pp{width:194mm;height:281mm;background:#fff;box-shadow:0 2px 10px rgb(0 0 0/.2);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,minmax(0,1fr)) 5mm;gap:2mm;overflow:hidden}
+.kitpv .pp.p4{grid-template-rows:repeat(2,minmax(0,1fr)) 5mm}
 .kitpv .cell{border:.35mm solid #8a7d92;border-radius:2mm;padding:2.2mm 2.8mm;overflow:hidden;font-size:12pt;line-height:1.32;display:flex;flex-direction:column;gap:.6mm;position:relative;word-break:break-word}
 .kitpv .cell.blank{border:.3mm dashed #ddd}
 .kitpv .cell .cb{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:.6mm;position:relative}
@@ -2415,15 +2416,15 @@ const favBtn=(id,on)=>`<button type="button" class="fav" data-fav="${esc(id)}" a
 function setFav(b,on){b.setAttribute('aria-pressed',on);b.querySelector('.h').textContent=on?'♥':'♡';b.querySelector('.w').textContent=on?'お気に入り済み':'お気に入り'}
 
 /* 印刷パネル */
-const printPanel=(what)=>`<section class="kit-print" aria-label="印刷・PDF">
-<h2>印刷・PDFにする（A4の1枚に${what}8件）</h2>
+const printPanel=(per)=>{per=per===4?4:8;return `<section class="kit-print" aria-label="印刷・PDF">
+<h2>印刷・PDFにする（A4の1枚に${per}件）</h2>
 <div class="opts" role="radiogroup" aria-label="印刷するもの">
 <label><input type="radio" name="kitpm" value="all"> すべて（<b data-kc="all">0</b>件）</label>
 <label><input type="radio" name="kitpm" value="fav"> お気に入りのみ ♥（<b data-kc="fav">0</b>件）</label>
 <label><input type="radio" name="kitpm" value="shown" checked> いま条件で表示しているもの（<b data-kc="shown">0</b>件）</label>
 </div>
-<div class="row"><button type="button" class="kit-go">🖨 印刷画面をひらく</button><button type="button" class="kit-dl">⬇ PDFでダウンロード</button><small>「PDFでダウンロード」は、A4に8件ずつ並べたPDFファイルをそのまま保存します（少し時間がかかります）。</small></div>
-</section>`;
+<div class="row"><button type="button" class="kit-go">🖨 印刷画面をひらく</button><button type="button" class="kit-dl">⬇ PDFでダウンロード</button><small>「PDFでダウンロード」は、A4に${per}件ずつ並べたPDFファイルをそのまま保存します（少し時間がかかります）。</small></div>
+</section>`};
 function panelCounts(root,c){for(const k in c){const el=root.querySelector(`[data-kc="${k}"]`);if(el)el.textContent=c[k]}}
 
 /* A4に8件の印刷画面 */
@@ -2434,13 +2435,13 @@ function closeUI(){const pv=document.querySelector('.kitpv');if(pv)pv.remove();i
 window.addEventListener('popstate',()=>{if(openState)closeUI()});
 function openPrint(o){
   style();closeUI();
-  const n=o.items.length,pages=Math.ceil(n/8);
+  const per=o.per===4?4:8,n=o.items.length,pages=Math.ceil(n/per);
   const d=new Date(),ds=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`,ymd=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
   let h=`<div class="bar"><button class="back" type="button">← 一覧に戻る</button><button class="go" type="button"${n?'':' disabled'}>🖨 印刷する</button><button class="dl" type="button"${n?'':' disabled'}>⬇ PDFでダウンロード</button><span class="prog" aria-live="polite"></span><span class="cnt">${esc(o.label)}：${n}件（A4 ${pages}枚）</span><p>「PDFでダウンロード」はPDFファイルをそのまま保存します。印刷画面から「PDFに保存」を選んでも作れます。文字は12ptを基本に、入りきらない枠だけ小さくしています。</p></div><div class="pages">`;
   if(!n)h+=`<p class="none">印刷するものがありません。${o.label.includes('お気に入り')?'一覧の「♡ お気に入り」を押して選んでから、もう一度ひらいてください。':'条件を変えてから、もう一度ひらいてください。'}</p>`;
   for(let p=0;p<pages;p++){
-    h+='<section class="pp">';
-    for(let i=0;i<8;i++){const it=o.items[p*8+i];h+=it?`<article class="cell"><div class="cb">${o.cell(it)}</div></article>`:'<div class="cell blank"></div>'}
+    h+=`<section class="pp${per===4?' p4':''}">`;
+    for(let i=0;i<per;i++){const it=o.items[p*per+i];h+=it?`<article class="cell"><div class="cb">${o.cell(it)}</div></article>`:'<div class="cell blank"></div>'}
     h+=`<div class="pf"><span>${esc(o.title)}　印刷日：${ds}</span><span>作成：乗京　${p+1} / ${pages}</span></div></section>`;
   }
   h+='</div>';

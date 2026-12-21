@@ -106,7 +106,7 @@ ROOT.innerHTML=`<div class="wrap">${KIT.nav(ROOT,'josei')}</div>
 <p>次の市町では、今回の調べで該当する制度が見つかりませんでした（兵庫県の制度は使えます）：${NONE}。</p>
 </details>
 <div class="sum"><div><b id="cnt">0</b> 件 <span class="what" id="what"></span></div><button class="reset" id="reset" type="button">条件をすべて解除</button></div>
-${KIT.printPanel('')}
+${KIT.printPanel(4)}
 <div class="grid" id="list"><p class="loading">読み込んでいます…</p></div>
 <p class="note">【この検索について】兵庫県と県内41市町の公式ホームページなどを、<span id="chk"></span>に調べてまとめたものです。金額や条件は掲載元の表示を要約しています。予算に達して受付が終わっている場合や、年度が替わって内容が変わる場合があります。利用の前に必ず掲載元と担当窓口で確かめてください。作成：乗京</p>
 ${KIT.nav(ROOT,'josei')}
@@ -197,7 +197,7 @@ ROOT.querySelectorAll('.kit-go,.kit-dl').forEach(btn=>btn.addEventListener('clic
   const items=m==='all'?D:m==='fav'?D.filter(x=>fv.has(x.id)):shown;
   const label={all:'すべて',fav:'お気に入りのみ',shown:'いま表示している条件のもの'}[m];
   ga('josei_print',{mode:m,count:items.length});
-  KIT.openPrint({dl:btn.classList.contains('kit-dl'),items,label,cell,title:'介護の資格取得助成（兵庫県内）',file:'介護の資格取得助成'});
+  KIT.openPrint({dl:btn.classList.contains('kit-dl'),items,label,cell,per:4,title:'介護の資格取得助成（兵庫県内）',file:'介護の資格取得助成'});
 }));
 ['#pref','#favonly','#city'].forEach(s=>$(s).addEventListener('change',render));
 $('#kw').addEventListener('input',render);
