@@ -1,0 +1,141 @@
+/* 共通部品（戻るボタン・お気に入り・A4に8件の印刷）— 作成：乗京
+   tools/build_js.py で josei.js と app-v2.js に埋め込みます。 */
+const KIT=(()=>{
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const FONT='"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif';
+const css=`
+.kitr .kit-nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0;align-items:center}
+.kitr .kit-nav .lb{font-size:13px;color:var(--sub);font-weight:700;margin-right:2px}
+.kitr .kit-nav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--band);font-weight:700;font-size:15px;text-decoration:none;background:#fff;color:var(--band);line-height:1.2}
+.kitr .kit-nav a[aria-current=page]{background:var(--band);color:#fff}
+.kitr .kit-nav a:hover{filter:brightness(.95)}
+.kitr .kit-nav a:focus-visible,.kitr .fav:focus-visible,.kitr .kit-go:focus-visible,.kit-up:focus-visible{outline:3px solid #e8553e;outline-offset:2px}
+.kitr .fav{appearance:none;display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:4px 12px;border-radius:999px;border:1.5px solid #e8553e;background:#fff;color:#e8553e;font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.kitr .fav .h{font-size:18px;line-height:1}
+.kitr .fav[aria-pressed=true]{background:#e8553e;color:#fff}
+.kitr .kit-print{background:var(--chip);border-radius:14px;padding:14px 16px;margin:0 0 16px;display:grid;gap:10px}
+.kitr .kit-print h2{font-size:17px;margin:0}
+.kitr .kit-print .opts{display:flex;flex-wrap:wrap;gap:6px 18px}
+.kitr .kit-print label{display:inline-flex;gap:8px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.kitr .kit-print input{width:20px;height:20px;accent-color:#e8553e}
+.kitr .kit-print .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.kitr .kit-go{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:8px 20px;border:0;border-radius:10px;background:#e8553e;color:#fff;cursor:pointer}
+.kitr .kit-print small{color:var(--sub);font-size:13px}
+.kit-up{position:fixed;right:14px;bottom:14px;z-index:9000;min-height:48px;padding:10px 18px;border-radius:999px;border:0;background:#5b2650;color:#fff;font:700 15px/1.2 ${FONT};box-shadow:0 4px 16px rgb(0 0 0/.25);cursor:pointer}
+.kit-up[hidden]{display:none}
+.kitpv{position:fixed;inset:0;z-index:99999;background:#e9e6ec;overflow:auto;font-family:${FONT};color:#22182a;color-scheme:light}
+.kitpv *{box-sizing:border-box}
+.kitpv .bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 16px;background:#5b2650;color:#fff}
+.kitpv .bar button{min-height:46px;padding:8px 18px;border-radius:999px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;border:2px solid #fff}
+.kitpv .bar .back{background:#fff;color:#5b2650}
+.kitpv .bar .go{background:#e8553e;color:#fff;border-color:#e8553e}
+.kitpv .bar .go:disabled{opacity:.5;cursor:default}
+.kitpv .bar .cnt{font-weight:700;font-size:15px}
+.kitpv .bar p{margin:0;font-size:13px;flex-basis:100%;color:#f0dcec}
+.kitpv .pages{padding:16px;display:grid;justify-content:center;gap:16px}
+.kitpv .none{background:#fff;border-radius:12px;padding:24px;font-size:16px;max-width:560px}
+.kitpv .pp{width:194mm;height:281mm;background:#fff;box-shadow:0 2px 10px rgb(0 0 0/.2);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,minmax(0,1fr)) 5mm;gap:2mm;overflow:hidden}
+.kitpv .cell{border:.35mm solid #8a7d92;border-radius:2mm;padding:2.2mm 2.8mm;overflow:hidden;font-size:12pt;line-height:1.32;display:flex;flex-direction:column;gap:.6mm;position:relative;word-break:break-word}
+.kitpv .cell.blank{border:.3mm dashed #ddd}
+.kitpv .cell.cut::after{content:"…続きは掲載元で確認";position:absolute;right:0;bottom:0;background:#fff;padding:0 2mm;font-size:7pt;color:#8a5a00}
+.kitpv .cell .tg{display:flex;flex-wrap:wrap;gap:1mm;font-size:.78em}
+.kitpv .cell .tg span{border:.25mm solid #8a7d92;border-radius:1mm;padding:0 1.2mm;white-space:nowrap}
+.kitpv .cell .tg .k{background:#fff0e3;border-color:#b4560f;color:#b4560f;font-weight:700}
+.kitpv .cell .tg .s{background:#e1f4f6;border-color:#0d6e78;color:#0d6e78;font-weight:700}
+.kitpv .cell .t{font-weight:700;font-size:1.04em;line-height:1.25}
+.kitpv .cell .o{font-size:.82em;color:#5f5468}
+.kitpv .cell .hl{font-weight:700;background:#fdeae6;border-radius:1mm;padding:.3mm 1.2mm}
+.kitpv .cell .r{font-size:.9em}
+.kitpv .cell .r b{color:#5b2650;margin-right:1mm}
+.kitpv .cell .u{font-size:.7em;color:#5f5468;word-break:break-all;margin-top:auto;padding-top:.6mm;border-top:.25mm dashed #ccc}
+.kitpv .pf{grid-column:1/-1;font-size:8pt;color:#5f5468;display:flex;justify-content:space-between;align-items:center}
+@media print{
+ html,body{background:#fff!important}
+ body.kit-printing>*:not(.kitpv){display:none!important}
+ .kitpv{position:static;overflow:visible;background:#fff;inset:auto}
+ .kitpv .bar,.kit-up{display:none!important}
+ .kitpv .pages{padding:0;display:block;zoom:1!important}
+ .kitpv .pp{box-shadow:none;break-after:page;page-break-after:always;margin:0}
+ .kitpv .pp:last-child{break-after:auto;page-break-after:auto}
+ .kitpv *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}`;
+let styled=false;
+function style(){if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)}
+
+/* 戻るボタン（研修サイトのトップ／求人検索のトップ／助成検索のトップ） */
+function links(root){
+  const d=root.dataset;
+  return [
+    ['top','研修サイトのトップ',d.top||'https://link-style.net/kaigokensyu/'],
+    ['kyujin','求人検索のトップ',d.kyujin||''],
+    ['josei','助成検索のトップ',d.josei||'']];
+}
+function nav(root,here){
+  return `<nav class="kit-nav" aria-label="ページの移動"><span class="lb">戻る：</span>${links(root).filter(([k,,u])=>u||k===here).map(([k,t,u])=>k===here
+    ?`<a href="#" data-kit-top aria-current="page">↑ ${esc(t)}</a>`
+    :`<a href="${esc(u)}">← ${esc(t)}</a>`).join('')}</nav>`;
+}
+function wire(root,onTop){
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-kit-top]');if(!a)return;e.preventDefault();onTop&&onTop();root.scrollIntoView({behavior:'smooth',block:'start'})});
+  if(document.querySelector('.kit-up'))return;
+  const b=document.createElement('button');b.type='button';b.className='kit-up';b.hidden=true;b.textContent='↑ 検索のトップへ';
+  b.addEventListener('click',()=>root.scrollIntoView({behavior:'smooth',block:'start'}));
+  document.body.appendChild(b);
+  const upd=()=>{b.hidden=!(window.scrollY>700)||!!document.querySelector('.kitpv')};
+  window.addEventListener('scroll',upd,{passive:true});upd();
+}
+
+/* お気に入り（この端末のブラウザに保存） */
+function favs(key){
+  let s=new Set();try{s=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch(e){}
+  const save=()=>{try{localStorage.setItem(key,JSON.stringify([...s]))}catch(e){}};
+  return{has:id=>s.has(id),toggle:id=>{s.has(id)?s.delete(id):s.add(id);save();return s.has(id)}};
+}
+const favBtn=(id,on)=>`<button type="button" class="fav" data-fav="${esc(id)}" aria-pressed="${on}"><span class="h" aria-hidden="true">${on?'♥':'♡'}</span><span class="w">${on?'お気に入り済み':'お気に入り'}</span></button>`;
+function setFav(b,on){b.setAttribute('aria-pressed',on);b.querySelector('.h').textContent=on?'♥':'♡';b.querySelector('.w').textContent=on?'お気に入り済み':'お気に入り'}
+
+/* 印刷パネル */
+const printPanel=(what)=>`<section class="kit-print" aria-label="印刷・PDF">
+<h2>印刷・PDFにする（A4の1枚に${what}8件）</h2>
+<div class="opts" role="radiogroup" aria-label="印刷するもの">
+<label><input type="radio" name="kitpm" value="all"> すべて（<b data-kc="all">0</b>件）</label>
+<label><input type="radio" name="kitpm" value="fav"> お気に入りのみ ♥（<b data-kc="fav">0</b>件）</label>
+<label><input type="radio" name="kitpm" value="shown" checked> いま条件で表示しているもの（<b data-kc="shown">0</b>件）</label>
+</div>
+<div class="row"><button type="button" class="kit-go">印刷画面をひらく</button><small>開いた画面で中身を確かめてから印刷できます。PDFにするときは印刷先で「PDFに保存」を選びます。</small></div>
+</section>`;
+function panelCounts(root,c){for(const k in c){const el=root.querySelector(`[data-kc="${k}"]`);if(el)el.textContent=c[k]}}
+
+/* A4に8件の印刷画面 */
+let pageStyle=null,openState=false;
+function fit(cell){let s=12;cell.style.fontSize=s+'pt';while(cell.scrollHeight>cell.clientHeight+1&&s>6.5){s-=.5;cell.style.fontSize=s+'pt'}if(cell.scrollHeight>cell.clientHeight+1)cell.classList.add('cut')}
+function closeUI(){const pv=document.querySelector('.kitpv');if(pv)pv.remove();if(pageStyle){pageStyle.remove();pageStyle=null}document.body.classList.remove('kit-printing');document.documentElement.style.overflow='';openState=false;window.dispatchEvent(new Event('scroll'))}
+window.addEventListener('popstate',()=>{if(openState)closeUI()});
+function openPrint(o){
+  style();closeUI();
+  const n=o.items.length,pages=Math.ceil(n/8);
+  const d=new Date(),ds=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`,ymd=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  let h=`<div class="bar"><button class="back" type="button">← 一覧に戻る</button><button class="go" type="button"${n?'':' disabled'}>印刷する・PDFに保存</button><span class="cnt">${esc(o.label)}：${n}件（A4 ${pages}枚）</span><p>PDFにするときは、印刷画面の「送信先（プリンター）」で「PDFに保存」を選んでください。文字は12ptを基本に、入りきらない枠だけ小さくしています。</p></div><div class="pages">`;
+  if(!n)h+=`<p class="none">印刷するものがありません。${o.label.includes('お気に入り')?'一覧の「♡ お気に入り」を押して選んでから、もう一度ひらいてください。':'条件を変えてから、もう一度ひらいてください。'}</p>`;
+  for(let p=0;p<pages;p++){
+    h+='<section class="pp">';
+    for(let i=0;i<8;i++){const it=o.items[p*8+i];h+=it?`<article class="cell">${o.cell(it)}</article>`:'<div class="cell blank"></div>'}
+    h+=`<div class="pf"><span>${esc(o.title)}　印刷日：${ds}</span><span>作成：乗京　${p+1} / ${pages}</span></div></section>`;
+  }
+  h+='</div>';
+  const pv=document.createElement('div');pv.className='kitpv';pv.setAttribute('role','dialog');pv.setAttribute('aria-modal','true');pv.setAttribute('aria-label','印刷の確認');pv.innerHTML=h;
+  document.body.appendChild(pv);document.body.classList.add('kit-printing');document.documentElement.style.overflow='hidden';
+  pageStyle=document.createElement('style');pageStyle.textContent='@page{size:A4 portrait;margin:8mm}';document.head.appendChild(pageStyle);
+  pv.querySelectorAll('.cell:not(.blank)').forEach(fit);
+  const pg=pv.querySelector('.pages'),pp=pv.querySelector('.pp');
+  if(pp){const z=Math.min(1,(pv.clientWidth-32)/pp.offsetWidth);if(z<1)pg.style.zoom=z}
+  try{history.pushState({kitpv:1},'')}catch(e){}
+  openState=true;window.dispatchEvent(new Event('scroll'));
+  const back=()=>{if(history.state&&history.state.kitpv)history.back();else closeUI()};
+  pv.querySelector('.back').addEventListener('click',back);
+  pv.addEventListener('keydown',e=>{if(e.key==='Escape')back()});
+  pv.querySelector('.go').addEventListener('click',()=>{const t=document.title;document.title=o.file+'_'+ymd;const r=()=>{document.title=t;window.removeEventListener('afterprint',r)};window.addEventListener('afterprint',r);window.print();setTimeout(r,3000)});
+  pv.querySelector('.back').focus();
+}
+return{esc,style,nav,wire,favs,favBtn,setFav,printPanel,panelCounts,openPrint};
+})();
