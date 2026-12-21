@@ -190,13 +190,13 @@ ${x.scope?`<div class="r"><b>範囲</b>${esc(x.scope)}</div>`:''}
 $('#list').addEventListener('click',e=>{
   const b=e.target.closest('[data-fav]');if(b){const on=fv.toggle(b.dataset.fav);KIT.setFav(b,on);ga('josei_fav',{on:on?1:0});if($('#favonly').checked&&!on)render();else counts();return}
   const a=e.target.closest('a');if(a){const x=D.find(y=>y.id===a.closest('.sub')?.dataset.id)||{};ga('josei_click',{name:(x.name||'').slice(0,100),city:x.c||''})}});
-ROOT.querySelector('.kit-go').addEventListener('click',()=>{
+ROOT.querySelectorAll('.kit-go,.kit-dl').forEach(btn=>btn.addEventListener('click',()=>{
   const m=(ROOT.querySelector('[name=kitpm]:checked')||{}).value||'shown';
   const items=m==='all'?D:m==='fav'?D.filter(x=>fv.has(x.id)):shown;
   const label={all:'すべて',fav:'お気に入りのみ',shown:'いま表示している条件のもの'}[m];
   ga('josei_print',{mode:m,count:items.length});
-  KIT.openPrint({items,label,cell,title:'介護の資格取得助成（兵庫県内）',file:'介護の資格取得助成'});
-});
+  KIT.openPrint({dl:btn.classList.contains('kit-dl'),items,label,cell,title:'介護の資格取得助成（兵庫県内）',file:'介護の資格取得助成'});
+}));
 ['#pref','#favonly','#city'].forEach(s=>$(s).addEventListener('change',render));
 $('#kw').addEventListener('input',render);
 $('#reset').addEventListener('click',()=>{for(const k in stt)stt[k].clear();ROOT.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed','false'));$('#pref').checked=true;$('#favonly').checked=false;$('#kw').value='';$('#city').value='';cityOpts();render()});

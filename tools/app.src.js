@@ -93,12 +93,12 @@ function cell(j){const f=fieldOf(j);return `<div class="tg">${f!=='s'?'<span cla
 <div class="u">掲載元の更新日：${esc(j.up)}${j.f?'':'（要確認）'}　${esc(j.src)}：${esc(j.u)}</div>`}
 $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;const on=fv.toggle(b.dataset.fav);KIT.setFav(b,on);ga('kyujin_fav',{on:on?1:0});if($('#favonly').checked&&!on)render();else counts()});
 $('#favonly').addEventListener('change',render);
-ROOT.querySelector('.kit-go').addEventListener('click',()=>{
+ROOT.querySelectorAll('.kit-go,.kit-dl').forEach(btn=>btn.addEventListener('click',()=>{
   const m=(ROOT.querySelector('[name=kitpm]:checked')||{}).value||'shown';
   const items=m==='all'?J:m==='fav'?J.filter(j=>fv.has(j._id)):shown;
   ga('kyujin_print',{mode:m,count:items.length});
-  KIT.openPrint({items,cell,label:{all:'すべて',fav:'お気に入りのみ',shown:'いま表示している条件のもの'}[m],title:'介護士の求人検索（受講生用）',file:'介護士の求人'});
-});
+  KIT.openPrint({dl:btn.classList.contains('kit-dl'),items,cell,label:{all:'すべて',fav:'お気に入りのみ',shown:'いま表示している条件のもの'}[m],title:'介護士の求人検索（受講生用）',file:'介護士の求人'});
+}));
 ['#unk','#fresh'].forEach(s=>$(s).addEventListener('change',render));
 $('#list').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const art=a.closest('.job');const n=art?.querySelector('h3')?.textContent||'';const j=J.find(x=>x.n===n)||{};ga('kyujin_job_click',{job_name:n.slice(0,100),job_city:j.c||'',job_type:TT[j.t]||'',job_org:(j.o||'').slice(0,100)})});
 ROOT.querySelectorAll('#q1,#q2,#q3').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b&&b.getAttribute('aria-pressed')==='true')ga('kyujin_filter_qual',{qual:qlabel(b.dataset.v)})}));

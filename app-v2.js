@@ -28,6 +28,11 @@ const css=`
 .kitr .kit-print .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .kitr .kit-go{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:8px 20px;border:0;border-radius:10px;background:#e8553e;color:#fff;cursor:pointer}
 .kitr .kit-print small{color:var(--sub);font-size:13px}
+.kitr .kit-dl{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:8px 20px;border:2px solid #e8553e;border-radius:10px;background:#fff;color:#e8553e;cursor:pointer}
+.kitr .kit-dl:focus-visible{outline:3px solid #e8553e;outline-offset:2px}
+.kitpv .bar .dl{background:#fff;color:#c0392b;border-color:#fff}
+.kitpv .bar .dl:disabled{opacity:.6;cursor:default}
+.kitpv .prog{font-size:14px;font-weight:700;color:#fff}
 .kit-up{position:fixed;right:14px;bottom:14px;z-index:9000;min-height:48px;padding:10px 18px;border-radius:999px;border:0;background:#5b2650;color:#fff;font:700 15px/1.2 ${FONT};box-shadow:0 4px 16px rgb(0 0 0/.25);cursor:pointer}
 .kit-up[hidden]{display:none}
 .kitpv{position:fixed;inset:0;z-index:99999;background:#e9e6ec;overflow:auto;font-family:${FONT};color:#22182a;color-scheme:light}
@@ -77,16 +82,17 @@ function style(){if(styled)return;styled=true;const s=document.createElement('st
 /* 戻るボタン（研修サイトのトップ／求人検索のトップ／助成検索のトップ） */
 function links(root){
   const d=root.dataset;
+  const G='https://ress26410r1026e.github.io/kaigo-kyujin-data/';
   return [
-    ['top','研修サイトのトップ',d.top||'https://link-style.net/kaigokensyu/'],
-    ['kyujin','求人検索のトップ',d.kyujin||''],
-    ['josei','助成検索のトップ',d.josei||''],
-    ['kenshu','研修検索のトップ',d.kenshu||'']];
+    ['top','ホームページ（研修）',d.top||'https://link-style.net/kaigokensyu/'],
+    ['kenshu','資格研修の検索',d.kenshu||G+'kenshu.html'],
+    ['josei','資格取得助成の検索',d.josei||G+'josei.html'],
+    ['kyujin','求人の検索',d.kyujin||G+'kyujin.html']];
 }
 function nav(root,here){
-  return `<nav class="kit-nav" aria-label="ページの移動"><span class="lb">戻る：</span>${links(root).filter(([k,,u])=>u||k===here).map(([k,t,u])=>k===here
-    ?`<a href="#" data-kit-top aria-current="page">↑ ${esc(t)}</a>`
-    :`<a href="${esc(u)}">← ${esc(t)}</a>`).join('')}</nav>`;
+  return `<nav class="kit-nav" aria-label="ページの移動"><span class="lb">移動：</span>${links(root).map(([k,t,u])=>k===here
+    ?`<a href="#" data-kit-top aria-current="page">↑ ${esc(t)}（このページの先頭へ）</a>`
+    :`<a href="${esc(u)}">${k==='top'?'🏠':'→'} ${esc(t)}</a>`).join('')}</nav>`;
 }
 function wire(root,onTop){
   root.addEventListener('click',e=>{const a=e.target.closest('[data-kit-top]');if(!a)return;e.preventDefault();onTop&&onTop();root.scrollIntoView({behavior:'smooth',block:'start'})});
@@ -115,7 +121,7 @@ const printPanel=(what)=>`<section class="kit-print" aria-label="印刷・PDF">
 <label><input type="radio" name="kitpm" value="fav"> お気に入りのみ ♥（<b data-kc="fav">0</b>件）</label>
 <label><input type="radio" name="kitpm" value="shown" checked> いま条件で表示しているもの（<b data-kc="shown">0</b>件）</label>
 </div>
-<div class="row"><button type="button" class="kit-go">印刷画面をひらく</button><small>開いた画面で中身を確かめてから印刷できます。PDFにするときは印刷先で「PDFに保存」を選びます。</small></div>
+<div class="row"><button type="button" class="kit-go">🖨 印刷画面をひらく</button><button type="button" class="kit-dl">⬇ PDFでダウンロード</button><small>「PDFでダウンロード」は、A4に8件ずつ並べたPDFファイルをそのまま保存します（少し時間がかかります）。</small></div>
 </section>`;
 function panelCounts(root,c){for(const k in c){const el=root.querySelector(`[data-kc="${k}"]`);if(el)el.textContent=c[k]}}
 
@@ -128,7 +134,7 @@ function openPrint(o){
   style();closeUI();
   const n=o.items.length,pages=Math.ceil(n/8);
   const d=new Date(),ds=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`,ymd=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
-  let h=`<div class="bar"><button class="back" type="button">← 一覧に戻る</button><button class="go" type="button"${n?'':' disabled'}>印刷する・PDFに保存</button><span class="cnt">${esc(o.label)}：${n}件（A4 ${pages}枚）</span><p>PDFにするときは、印刷画面の「送信先（プリンター）」で「PDFに保存」を選んでください。文字は12ptを基本に、入りきらない枠だけ小さくしています。</p></div><div class="pages">`;
+  let h=`<div class="bar"><button class="back" type="button">← 一覧に戻る</button><button class="go" type="button"${n?'':' disabled'}>🖨 印刷する</button><button class="dl" type="button"${n?'':' disabled'}>⬇ PDFでダウンロード</button><span class="prog" aria-live="polite"></span><span class="cnt">${esc(o.label)}：${n}件（A4 ${pages}枚）</span><p>「PDFでダウンロード」はPDFファイルをそのまま保存します。印刷画面から「PDFに保存」を選んでも作れます。文字は12ptを基本に、入りきらない枠だけ小さくしています。</p></div><div class="pages">`;
   if(!n)h+=`<p class="none">印刷するものがありません。${o.label.includes('お気に入り')?'一覧の「♡ お気に入り」を押して選んでから、もう一度ひらいてください。':'条件を変えてから、もう一度ひらいてください。'}</p>`;
   for(let p=0;p<pages;p++){
     h+='<section class="pp">';
@@ -148,7 +154,37 @@ function openPrint(o){
   pv.querySelector('.back').addEventListener('click',back);
   pv.addEventListener('keydown',e=>{if(e.key==='Escape')back()});
   pv.querySelector('.go').addEventListener('click',()=>{const t=document.title;document.title=o.file+'_'+ymd;const r=()=>{document.title=t;window.removeEventListener('afterprint',r)};window.addEventListener('afterprint',r);window.print();setTimeout(r,3000)});
+  const dlb=pv.querySelector('.dl');
+  dlb.addEventListener('click',()=>downloadPdf(pv,o,ymd));
   pv.querySelector('.back').focus();
+  if(o.dl&&n)downloadPdf(pv,o,ymd);
+}
+const LIBS=['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
+function loadScript(u){return new Promise((ok,ng)=>{if(document.querySelector(`script[src="${u}"]`)){ok();return}const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>ng(new Error('load'));document.head.appendChild(s)})}
+let busy=false;
+async function downloadPdf(pv,o,ymd){
+  if(busy)return;busy=true;
+  const prog=pv.querySelector('.prog'),dlb=pv.querySelector('.dl'),pg=pv.querySelector('.pages');
+  dlb.disabled=true;prog.textContent='PDFを作っています…';
+  const z=pg.style.zoom;
+  try{
+    for(const u of LIBS)await loadScript(u);
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    pg.style.zoom='';
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+    pdf.setProperties({title:o.title,author:'乗京',creator:'乗京',subject:o.label});
+    const pages=[...pv.querySelectorAll('.pp')];
+    for(let i=0;i<pages.length;i++){
+      prog.textContent=`PDFを作っています…（${i+1} / ${pages.length} 枚目）`;
+      const c=await window.html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
+      if(i)pdf.addPage();
+      pdf.addImage(c.toDataURL('image/jpeg',0.85),'JPEG',8,8,194,281);
+    }
+    pdf.save(`${o.file}_${ymd}.pdf`);
+    prog.textContent='✓ PDFを保存しました';
+  }catch(e){prog.textContent='PDFを作れませんでした。「印刷する」から「PDFに保存」を選んでください。'}
+  finally{pg.style.zoom=z;dlb.disabled=false;busy=false}
 }
 return{esc,style,nav,wire,favs,favBtn,setFav,printPanel,panelCounts,openPrint};
 })();
@@ -240,12 +276,12 @@ function cell(j){const f=fieldOf(j);return `<div class="tg">${f!=='s'?'<span cla
 <div class="u">掲載元の更新日：${esc(j.up)}${j.f?'':'（要確認）'}　${esc(j.src)}：${esc(j.u)}</div>`}
 $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;const on=fv.toggle(b.dataset.fav);KIT.setFav(b,on);ga('kyujin_fav',{on:on?1:0});if($('#favonly').checked&&!on)render();else counts()});
 $('#favonly').addEventListener('change',render);
-ROOT.querySelector('.kit-go').addEventListener('click',()=>{
+ROOT.querySelectorAll('.kit-go,.kit-dl').forEach(btn=>btn.addEventListener('click',()=>{
   const m=(ROOT.querySelector('[name=kitpm]:checked')||{}).value||'shown';
   const items=m==='all'?J:m==='fav'?J.filter(j=>fv.has(j._id)):shown;
   ga('kyujin_print',{mode:m,count:items.length});
-  KIT.openPrint({items,cell,label:{all:'すべて',fav:'お気に入りのみ',shown:'いま表示している条件のもの'}[m],title:'介護士の求人検索（受講生用）',file:'介護士の求人'});
-});
+  KIT.openPrint({dl:btn.classList.contains('kit-dl'),items,cell,label:{all:'すべて',fav:'お気に入りのみ',shown:'いま表示している条件のもの'}[m],title:'介護士の求人検索（受講生用）',file:'介護士の求人'});
+}));
 ['#unk','#fresh'].forEach(s=>$(s).addEventListener('change',render));
 $('#list').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const art=a.closest('.job');const n=art?.querySelector('h3')?.textContent||'';const j=J.find(x=>x.n===n)||{};ga('kyujin_job_click',{job_name:n.slice(0,100),job_city:j.c||'',job_type:TT[j.t]||'',job_org:(j.o||'').slice(0,100)})});
 ROOT.querySelectorAll('#q1,#q2,#q3').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b&&b.getAttribute('aria-pressed')==='true')ga('kyujin_filter_qual',{qual:qlabel(b.dataset.v)})}));
