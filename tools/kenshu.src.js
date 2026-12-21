@@ -22,7 +22,7 @@ const css=`#kns{color-scheme:light;--bg:#fff;--ink:#1c2230;--sub:#556070;--line:
 #kns .chip{appearance:none;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;font:inherit;font-size:15px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
 #kns .chip small{font-size:12px;color:var(--sub)}
 #kns .chip[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}#kns .chip[aria-pressed=true] small{color:inherit;opacity:.85}
-#kns .chip.k1[aria-pressed=true]{background:#c2571a;border-color:#c2571a}#kns .chip.k2[aria-pressed=true]{background:#1f6fb2;border-color:#1f6fb2}#kns .chip.k3[aria-pressed=true]{background:#1d8a6f;border-color:#1d8a6f}
+#kns .chip.k1[aria-pressed=true]{background:#c2571a;border-color:#c2571a}#kns .chip.k2[aria-pressed=true]{background:#1f6fb2;border-color:#1f6fb2}#kns .chip.k3[aria-pressed=true]{background:#1d8a6f;border-color:#1d8a6f}#kns .chip.k4[aria-pressed=true]{background:#7a3fa0;border-color:#7a3fa0}
 #kns .chip:focus-visible,#kns input:focus-visible,#kns select:focus-visible,#kns .reset:focus-visible,#kns .upd button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 #kns input[type=search],#kns input[type=month],#kns select{font:inherit;font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);color:var(--ink)}
 #kns input[type=search]{width:100%;max-width:30em}
@@ -35,10 +35,10 @@ const css=`#kns{color-scheme:light;--bg:#fff;--ink:#1c2230;--sub:#556070;--line:
 #kns .reset{background:none;border:0;color:var(--coral);font:inherit;font-weight:700;min-height:44px;cursor:pointer;text-decoration:underline}
 #kns .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
 #kns .crs{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
-#kns .crs.sho{border-left-color:#c2571a}#kns .crs.jitsu{border-left-color:#1f6fb2}#kns .crs.kanwa{border-left-color:#1d8a6f}
+#kns .crs.sho{border-left-color:#c2571a}#kns .crs.jitsu{border-left-color:#1f6fb2}#kns .crs.kanwa{border-left-color:#1d8a6f}#kns .crs.fuku{border-left-color:#7a3fa0}
 #kns .tags{display:flex;flex-wrap:wrap;gap:6px}
 #kns .tg{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--chip);white-space:nowrap}
-#kns .tg.sho{background:#ffe9d6;color:#8a3d0c;font-weight:700}#kns .tg.jitsu{background:#e2efff;color:#1f4f8a;font-weight:700}#kns .tg.kanwa{background:#dcf3ef;color:#11604f;font-weight:700}
+#kns .tg.sho{background:#ffe9d6;color:#8a3d0c;font-weight:700}#kns .tg.jitsu{background:#e2efff;color:#1f4f8a;font-weight:700}#kns .tg.kanwa{background:#dcf3ef;color:#11604f;font-weight:700}#kns .tg.fuku{background:#f0e6f7;color:#5c2a7e;font-weight:700}
 #kns .when{font-size:20px;font-weight:900;line-height:1.3}#kns .when small{font-size:14px;font-weight:500;color:var(--sub)}
 #kns .where{font-weight:700;font-size:16px}
 #kns .crs h3{margin:0;font-size:16px;line-height:1.4}#kns .org{color:var(--sub);font-size:14px;margin:-2px 0 0}
@@ -61,9 +61,9 @@ const css=`#kns{color-scheme:light;--bg:#fff;--ink:#1c2230;--sub:#556070;--line:
 @media(max-width:600px){#kns .grp{grid-template-columns:1fr}#kns .grp>span{padding-top:0}}`;
 {const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)}
 KIT.style();ROOT.classList.add('kitr');
-const KL={kanwa:'緩和型ヘルパー・生活支援サポーター',sho:'介護職員初任者研修',jitsu:'介護福祉士実務者研修'};
-const KS={kanwa:'緩和型ヘルパー',sho:'初任者研修',jitsu:'実務者研修'};
-const KC={kanwa:'k3',sho:'k1',jitsu:'k2'};
+const KL={kanwa:'緩和型ヘルパー・生活支援サポーター',sho:'介護職員初任者研修',jitsu:'介護福祉士実務者研修',fuku:'福祉用具専門相談員'};
+const KS={kanwa:'緩和型ヘルパー',sho:'初任者研修',jitsu:'実務者研修',fuku:'福祉用具専門相談員'};
+const KC={kanwa:'k3',sho:'k1',jitsu:'k2',fuku:'k4'};
 const REGS=['神戸','阪神','東播磨','北播磨','中播磨','西播磨','但馬','丹波','淡路'];
 const fv=KIT.favs('kns-fav');
 const pad=n=>String(n).padStart(2,'0');
@@ -78,7 +78,7 @@ ROOT.innerHTML=`<div class="wrap">${KIT.nav(ROOT,'kenshu')}</div>
 <label for="gpw">パスワード</label><input id="gpw" type="password" required autocomplete="current-password"><button type="submit" id="gbtn">ひらく</button><p id="gmsg" role="alert"></p></form></div>
 <div id="app" hidden>
 <header><div class="wrap"><h1>資格取得の研修をさがす（兵庫県内）</h1>
-<p>緩和型ヘルパー（生活支援サポーターなど）・介護職員初任者研修・介護福祉士実務者研修の開講日と開講場所をまとめました。開講月の範囲・地域・市町で絞り込めます。</p>
+<p>緩和型ヘルパー（生活支援サポーターなど）・介護職員初任者研修・介護福祉士実務者研修・福祉用具専門相談員の開講日と開講場所をまとめました。開講月の範囲・地域・市町で絞り込めます。</p>
 <div class="upd"><button type="button" id="upd">↻ 更新（最新のデータを読み込む）</button><span id="at"></span></div></div></header>
 <div class="wrap">
 <section class="shelf" aria-label="条件で絞り込む">
@@ -88,13 +88,14 @@ ROOT.innerHTML=`<div class="wrap">${KIT.nav(ROOT,'kenshu')}</div>
 <div class="grp"><span>地域</span><div class="chips" id="regs"></div></div>
 <div class="grp"><span>市町</span><div><select id="city" aria-label="市町"><option value="">すべての市町</option></select></div></div>
 <div class="grp"><span>受け方</span><div class="chips" id="styles"></div></div>
-<div class="grp"><span>そのほか</span><div><label class="ck"><input type="checkbox" id="favonly"> お気に入り ♥ だけ表示</label><label class="ck"><input type="checkbox" id="outside"> 県外の事業者（通信など）も表示</label><label class="ck"><input type="checkbox" id="nodate" checked> 日程が載っていない実務者研修の施設・教室も表示</label></div></div>
+<div class="grp"><span>そのほか</span><div><label class="ck"><input type="checkbox" id="favonly"> お気に入り ♥ だけ表示</label><label class="ck"><input type="checkbox" id="outside"> 県外の事業者（通信など）も表示</label><label class="ck"><input type="checkbox" id="nodate" checked> 日程が載っていない施設・教室も表示</label></div></div>
 <div class="grp"><span>キーワード</span><input type="search" id="kw" placeholder="例：ニチイ、土曜、夜間、三宮" aria-label="キーワード"></div>
 </section>
 <details class="info"><summary>このデータについて</summary>
 <p>初任者研修は、兵庫県「介護員養成研修 一般募集状況」（毎月更新の一覧）を令和7年4月指定分から読み取ったものです。「実施地区」は会場ではなく事業者の所在地の場合があります（特に通信で学ぶ講座）。会場は事業者のホームページで確かめてください。通信で学ぶ講座は、主な事業所がある都道府県が指定するため、県の一覧に載らないことがあります。</p>
 <p>実務者研修は、兵庫県「介護福祉士実務者養成施設一覧」の全施設と、県外で指定を受けて兵庫県内に教室がある大手スクール（ニチイ、土屋ケアカレッジ、カイゴジョブアカデミー、未来ケアカレッジなど）の教室を載せています。ホームページに日程が載っていた講座は開講日つきで、載っていない施設・教室は「開講日：施設に問い合わせ」として、所在地の市町で探せるようにしています。</p>
 <p>緩和型ヘルパーは、各市町のホームページ・チラシ・広報から集めました。</p>
+<p>福祉用具専門相談員は、兵庫県「福祉用具専門相談員指定講習会 一般募集状況」（令和7年2月現在の版が最新）から読み取ったものです。県の一覧は年間の予定で、会場と日程の対応が読み取れない講座があります。2026年4月以降の日程は事業者のホームページで確かめてください。</p>
 </details>
 <div class="sum"><div><b id="cnt">0</b> 件 <span class="what" id="what"></span></div><button class="reset" id="reset" type="button">条件をすべて解除</button></div>
 ${KIT.printPanel('')}
@@ -184,7 +185,7 @@ function open(d){
   D=d.items||[];$('#at').textContent='データの更新日：'+(d.at||'不明')+'（'+jd((d.from||'').slice(0,7))+'以降に始まる講座・全'+D.length+'件）';
   $('#gate').hidden=true;$('#app').hidden=false;
   const n=k=>D.filter(x=>x.k===k).length;
-  chips('#kinds',['kanwa','sho','jitsu'],stt.kinds,k=>`${esc(KL[k])}<small>${n(k)}件</small>`,k=>KC[k]);
+  chips('#kinds',['kanwa','sho','jitsu','fuku'].filter(k=>n(k)),stt.kinds,k=>`${esc(KL[k])}<small>${n(k)}件</small>`,k=>KC[k]);
   chips('#regs',REGS.filter(r=>D.some(x=>x.r===r)),stt.regs,r=>esc(r));
   chips('#styles',['g','t'],stt.styles,v=>v==='g'?'通学':'通信＋スクーリング');
   for(const k in stt)for(const v of stt[k])ROOT.querySelector(`.chip[data-v="${v}"]`)?.setAttribute('aria-pressed','true');

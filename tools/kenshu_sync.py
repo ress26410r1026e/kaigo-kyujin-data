@@ -7,7 +7,7 @@
       今の kenshu.enc.json の講座に、調査結果の講座を足して（同じ講座は新しい内容で上書き）、
       昨年度の4月1日より前に始まった講座を外し、暗号化して kenshu.enc.json に書く。
 調査結果の形：講座の配列、または {"items":[...]}。各講座のキーは
-  k(sho=初任者研修/jitsu=実務者研修/kanwa=緩和型ヘルパー) org name area venue tsushin apply start end
+  k(sho=初任者研修/jitsu=実務者研修/kanwa=緩和型ヘルパー/fuku=福祉用具専門相談員) org name area venue tsushin apply start end
   sched qual fee cap no hp src srcu shitei note fac(日程なしの施設・教室なら true)
 """
 import base64, datetime, hashlib, json, os, re, secrets, sys
@@ -107,8 +107,8 @@ def main():
     ct = AESGCM(key(pw, salt)).encrypt(iv, payload, None)
     b = lambda v: base64.b64encode(v).decode()
     json.dump({"v": 1, "iter": ITER, "salt": b(salt), "iv": b(iv), "ct": b(ct)}, open(OUT, "w"))
-    n = {k: sum(1 for x in keep if x["k"] == k) for k in ["sho", "jitsu", "kanwa"]}
-    print(f"講座 {len(keep)} 件（初任者 {n['sho']}・実務者 {n['jitsu']}・緩和型 {n['kanwa']}）で {OUT} を作りました（{first} 以降に始まる講座）")
+    n = {k: sum(1 for x in keep if x["k"] == k) for k in ["sho", "jitsu", "kanwa", "fuku"]}
+    print(f"講座 {len(keep)} 件（初任者 {n['sho']}・実務者 {n['jitsu']}・緩和型 {n['kanwa']}・福祉用具 {n['fuku']}）で {OUT} を作りました（{first} 以降に始まる講座）")
 
 
 if __name__ == "__main__":
