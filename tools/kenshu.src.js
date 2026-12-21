@@ -2,7 +2,7 @@
    kenshu.html から読み込みます。データは kenshu.enc.json（パスワードで暗号化）。 */
 (function(){
 const ROOT=document.getElementById('kns');if(!ROOT)return;
-const DATA_URL='kenshu.enc.json';
+const DATA_URL='https://ress26410r1026e.github.io/kaigo-kyujin-data/kenshu.enc.json';
 /*KIT*/
 const esc=KIT.esc;
 if(!document.getElementById('kks-font')){const l=document.createElement('link');l.id='kks-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap';document.head.appendChild(l)}

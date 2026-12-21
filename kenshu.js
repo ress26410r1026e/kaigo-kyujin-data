@@ -2,7 +2,7 @@
    kenshu.html から読み込みます。データは kenshu.enc.json（パスワードで暗号化）。 */
 (function(){
 const ROOT=document.getElementById('kns');if(!ROOT)return;
-const DATA_URL='kenshu.enc.json';
+const DATA_URL='https://ress26410r1026e.github.io/kaigo-kyujin-data/kenshu.enc.json';
 /* 共通部品（戻るボタン・お気に入り・A4に8件の印刷）— 作成：乗京
    tools/build_js.py で josei.js と app-v2.js に埋め込みます。 */
 const KIT=(()=>{
