@@ -215,7 +215,7 @@ const css=`#kjs{color-scheme:light;--bg:#fff;--ink:#1d2622;--sub:#56625c;--line:
 {const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)}
 KIT.style();ROOT.classList.add('kitr');
 
-const QL={intro:'入門的研修',kanwa:'緩和型ヘルパー（市町の研修）',seikatsu:'生活援助従事者研修',sho:'初任者研修',jitsu:'実務者研修',kaifuku:'介護福祉士',cm:'ケアマネジャー（介護支援専門員）',kakutan:'喀痰吸引等研修',sg:'障害福祉の研修（重度訪問・同行援護・行動援護）',other:'その他の研修'};
+const QL={intro:'入門的研修',kanwa:'緩和型ヘルパー・生活支援サポーター（市町の研修）',seikatsu:'生活援助従事者研修',sho:'初任者研修',jitsu:'実務者研修',kaifuku:'介護福祉士',cm:'ケアマネジャー（介護支援専門員）',kakutan:'喀痰吸引等研修',sg:'障害福祉の研修（重度訪問・同行援護・行動援護）',other:'その他の研修'};
 const SG=['judo','dokou','kodo'];
 const qOf=x=>{const s=new Set();for(const c of x.q){s.add(SG.includes(c)?'sg':(QL[c]?c:'other'))}return [...s]};
 const KD={josei:'助成・補助',kashi:'返還免除つき貸付',muryo:'無料の研修'};
@@ -246,6 +246,7 @@ ROOT.innerHTML=`<div class="wrap">${KIT.nav(ROOT,'josei')}</div>
 <p>「働く前（内定時など）でも使える」は、受講前や採用が決まった段階で申請・利用できる制度です。「就労後の継続勤務の条件なし」は、〇か月以上働いた後でないと申請できない、という条件がない制度です。</p>
 <p>多くの制度は年度ごとの予算の範囲で行われ、予算に達すると早く締め切られることがあります。受講の前に必ず「掲載元を見る」から最新の内容を確かめ、担当の窓口に相談してください。</p>
 <p>掲載元の資料が1年以上前のものは「〇〇年の資料」と表示しています。内容が変わっている可能性があります。</p>
+<p>「緩和型ヘルパー・生活支援サポーター」は、要支援の方などのお宅で家事援助だけを行う担い手の、市町の研修です。市町によって「生活支援サポーター」「生活支援員」「生活支援ヘルパー」など名前が違います。</p>
 <p>次の市町では、今回の調べで該当する制度が見つかりませんでした（兵庫県の制度は使えます）：${NONE}。</p>
 </details>
 <div class="sum"><div><b id="cnt">0</b> 件 <span class="what" id="what"></span></div><button class="reset" id="reset" type="button">条件をすべて解除</button></div>
@@ -293,11 +294,11 @@ function match(x){
   }
   if($('#favonly').checked&&!fv.has(x.id))return false;
   const kw=$('#kw').value.trim().toLowerCase();
-  if(kw&&![x.c,x.r,x.name,x.org,x.qn,x.who,x.cond,x.amt,x.scope,x.apply,x.period,x.note,KD[x.kind]].join(' ').toLowerCase().includes(kw))return false;
+  if(kw&&![qOf(x).map(q=>QL[q]).join(' '),x.c,x.r,x.name,x.org,x.qn,x.who,x.cond,x.amt,x.scope,x.apply,x.period,x.note,KD[x.kind]].join(' ').toLowerCase().includes(kw))return false;
   return true}
 const qText=x=>qOf(x).map(q=>QL[q]).join('、');
 const QC={intro:'c1',kanwa:'c1',seikatsu:'c1',sho:'c1',jitsu:'c1',kaifuku:'c1',cm:'c2',kakutan:'c3',sg:'c3',other:'c4'};
-const QS={kanwa:'緩和型ヘルパー',cm:'ケアマネジャー',sg:'障害福祉の研修',other:'その他の研修'};
+const QS={kanwa:'緩和型ヘルパー・生活支援サポーター',cm:'ケアマネジャー',sg:'障害福祉の研修',other:'その他の研修'};
 const qPills=(x,hl)=>qOf(x).map(q=>`<span class="qq ${QC[q]}${hl&&stt.q.has(q)?' hit':''}">${esc(QS[q]||QL[q])}</span>`).join('');
 const upText=x=>x.old?`<span class="old">${esc(x.old)}年の資料（要確認）</span>`:`資料：${esc(x.up)}`;
 function card(x){const on=fv.has(x.id);return `<article class="sub" data-id="${esc(x.id)}">
