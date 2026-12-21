@@ -54,6 +54,11 @@ const css=`
 .kitpv .cell .hl{font-weight:700;background:#fdeae6;border-radius:1mm;padding:.3mm 1.2mm}
 .kitpv .cell .r{font-size:.9em}
 .kitpv .cell .r b{color:#5b2650;margin-right:1mm}
+.kitpv .cell .qq{display:inline-block;font-weight:700;border:.3mm solid;border-radius:3mm;padding:0 1.5mm;margin:0 .8mm .4mm 0;line-height:1.3}
+.kitpv .cell .qq.c1{background:#ffe9d6;border-color:#e08a45;color:#8a3d0c}
+.kitpv .cell .qq.c2{background:#e2efff;border-color:#5b8fd0;color:#1f4f8a}
+.kitpv .cell .qq.c3{background:#dcf3ef;border-color:#3ea592;color:#11604f}
+.kitpv .cell .qq.c4{background:#efedf2;border-color:#9a93a3;color:#4a4352}
 .kitpv .cell .u{font-size:.7em;color:#5f5468;word-break:break-all;margin-top:auto;padding-top:.6mm;border-top:.25mm dashed #ccc}
 .kitpv .pf{grid-column:1/-1;font-size:8pt;color:#5f5468;display:flex;justify-content:space-between;align-items:center}
 @media print{

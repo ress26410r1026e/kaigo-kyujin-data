@@ -54,6 +54,11 @@ const css=`
 .kitpv .cell .hl{font-weight:700;background:#fdeae6;border-radius:1mm;padding:.3mm 1.2mm}
 .kitpv .cell .r{font-size:.9em}
 .kitpv .cell .r b{color:#5b2650;margin-right:1mm}
+.kitpv .cell .qq{display:inline-block;font-weight:700;border:.3mm solid;border-radius:3mm;padding:0 1.5mm;margin:0 .8mm .4mm 0;line-height:1.3}
+.kitpv .cell .qq.c1{background:#ffe9d6;border-color:#e08a45;color:#8a3d0c}
+.kitpv .cell .qq.c2{background:#e2efff;border-color:#5b8fd0;color:#1f4f8a}
+.kitpv .cell .qq.c3{background:#dcf3ef;border-color:#3ea592;color:#11604f}
+.kitpv .cell .qq.c4{background:#efedf2;border-color:#9a93a3;color:#4a4352}
 .kitpv .cell .u{font-size:.7em;color:#5f5468;word-break:break-all;margin-top:auto;padding-top:.6mm;border-top:.25mm dashed #ccc}
 .kitpv .pf{grid-column:1/-1;font-size:8pt;color:#5f5468;display:flex;justify-content:space-between;align-items:center}
 @media print{
@@ -178,6 +183,17 @@ const css=`#kjs{color-scheme:light;--bg:#fff;--ink:#1d2622;--sub:#56625c;--line:
 #kjs .tg{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--chip);white-space:nowrap}
 #kjs .tg.kd{background:var(--band);color:#fff;font-weight:700}
 #kjs .sub h3{margin:0;font-size:18px;line-height:1.35}#kjs .org{color:var(--sub);font-size:14px;margin:-4px 0 0}
+#kjs .qbox{border:2px solid #f0b48a;background:#fff8f1;border-radius:12px;padding:8px 12px;display:grid;gap:6px}
+#kjs .qbox .ql{font-size:13px;font-weight:700;color:#8a3d0c}
+#kjs .qbox small{font-size:13px;color:var(--sub);line-height:1.5}
+#kjs .qp{display:flex;flex-wrap:wrap;gap:6px}
+#kjs .qq{display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:700;padding:4px 12px;border-radius:999px;border:1.5px solid;line-height:1.35}
+#kjs .qq.c1{background:#ffe9d6;border-color:#e08a45;color:#8a3d0c}
+#kjs .qq.c2{background:#e2efff;border-color:#5b8fd0;color:#1f4f8a}
+#kjs .qq.c3{background:#dcf3ef;border-color:#3ea592;color:#11604f}
+#kjs .qq.c4{background:#efedf2;border-color:#9a93a3;color:#4a4352}
+#kjs .qq.hit{box-shadow:0 0 0 3px #e8553e;}
+#kjs .qq.hit::before{content:"✓";font-weight:900}
 #kjs .amt{border-radius:10px;padding:8px 12px;font-weight:700;font-size:15px;background:var(--coralbg);color:#8f2a17}
 #kjs .amt small{display:block;font-weight:400;font-size:13px;margin-top:2px;color:var(--ink)}
 #kjs .cd{font-size:13px;padding:3px 10px;border-radius:8px;font-weight:700}
@@ -280,13 +296,17 @@ function match(x){
   if(kw&&![x.c,x.r,x.name,x.org,x.qn,x.who,x.cond,x.amt,x.scope,x.apply,x.period,x.note,KD[x.kind]].join(' ').toLowerCase().includes(kw))return false;
   return true}
 const qText=x=>qOf(x).map(q=>QL[q]).join('、');
+const QC={intro:'c1',kanwa:'c1',seikatsu:'c1',sho:'c1',jitsu:'c1',kaifuku:'c1',cm:'c2',kakutan:'c3',sg:'c3',other:'c4'};
+const QS={kanwa:'緩和型ヘルパー',cm:'ケアマネジャー',sg:'障害福祉の研修',other:'その他の研修'};
+const qPills=(x,hl)=>qOf(x).map(q=>`<span class="qq ${QC[q]}${hl&&stt.q.has(q)?' hit':''}">${esc(QS[q]||QL[q])}</span>`).join('');
 const upText=x=>x.old?`<span class="old">${esc(x.old)}年の資料（要確認）</span>`:`資料：${esc(x.up)}`;
 function card(x){const on=fv.has(x.id);return `<article class="sub" data-id="${esc(x.id)}">
 <div class="tags"><span class="tg kd">${esc(KD[x.kind]||x.kind)}</span><span class="tg">${esc(x.c)}</span>${x.c!=='兵庫県'?`<span class="tg">${esc(x.r)}</span>`:''}</div>
 <h3>${esc(x.name)}</h3><p class="org">${esc(x.org)}</p>
+<div class="qbox"><span class="ql">対象の研修・資格</span><div class="qp">${qPills(x,true)}</div>${x.qn?`<small>${esc(x.qn)}</small>`:''}</div>
 <div class="amt">${x.kind==='muryo'?'費用':x.kind==='kashi'?'貸付額':'助成額'}：${esc(x.amt)}${x.scope?`<small>対象になる費用：${esc(x.scope)}</small>`:''}</div>
 <div class="conds">${condsOf(x).map(([c,t])=>`<span class="cd ${c}">${esc(t)}</span>`).join('')}</div>
-<dl><dt>対象の研修</dt><dd>${esc(qText(x))}${x.qn?`<br><small>${esc(x.qn)}</small>`:''}</dd><dt>対象者</dt><dd>${esc(x.who)}</dd><dt>条件</dt><dd>${esc(x.cond)}</dd></dl>
+<dl><dt>対象者</dt><dd>${esc(x.who)}</dd><dt>条件</dt><dd>${esc(x.cond)}</dd></dl>
 <details class="more"><summary>申請方法・受付期間・注意を見る</summary><dl><dt>申請方法</dt><dd>${esc(x.apply)}</dd><dt>受付期間</dt><dd>${esc(x.period)}</dd>${x.note?`<dt>注意</dt><dd>${esc(x.note)}</dd>`:''}</dl></details>
 <div class="foot"><span>${upText(x)}</span>${KIT.favBtn(x.id,on)}<a href="${esc(x.u)}" target="_blank" rel="noopener">掲載元を見る（${esc(x.src)}）</a></div>
 </article>`}
@@ -301,7 +321,7 @@ function counts(){KIT.panelCounts(ROOT,{all:D.length,fav:D.filter(x=>fv.has(x.id
 function cell(x){return `<div class="tg"><span class="k">${esc(KD[x.kind]||'')}</span><span>${esc(x.c)}</span>${x.old?`<span>${esc(x.old)}年の資料</span>`:''}</div>
 <div class="t">${esc(x.name)}</div><div class="o">${esc(x.org)}</div>
 <div class="hl">${x.kind==='muryo'?'費用':x.kind==='kashi'?'貸付額':'助成額'}：${esc(x.amt)}</div>
-<div class="r"><b>対象の研修</b>${esc(qText(x))}</div>
+<div class="r"><b>対象の研修</b><span class="qps">${qPills(x,false)}</span></div>
 <div class="r"><b>条件</b>${esc(condsOf(x).map(c=>c[1]).join('／'))}。${esc(x.cond)}</div>
 <div class="r"><b>対象者</b>${esc(x.who)}</div>
 ${x.scope?`<div class="r"><b>範囲</b>${esc(x.scope)}</div>`:''}
