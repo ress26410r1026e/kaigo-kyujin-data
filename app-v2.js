@@ -28,6 +28,7 @@ const css=`
 .kitr .kit-print .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .kitr .kit-go{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:8px 20px;border:0;border-radius:10px;background:#e8553e;color:#fff;cursor:pointer}
 .kitr .kit-print small{color:var(--sub);font-size:13px}
+.kitr .kit-ai{font-size:12px!important;opacity:.85;margin:8px 0 0!important;line-height:1.5}
 .kitr .kit-dl{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:8px 20px;border:2px solid #e8553e;border-radius:10px;background:#fff;color:#e8553e;cursor:pointer}
 .kitr .kit-dl:focus-visible{outline:3px solid #e8553e;outline-offset:2px}
 .kitpv .bar .dl{background:#fff;color:#c0392b;border-color:#fff}
@@ -186,7 +187,9 @@ async function downloadPdf(pv,o,ymd){
   }catch(e){prog.textContent='PDFを作れませんでした。「印刷する」から「PDFに保存」を選んでください。'}
   finally{pg.style.zoom=z;dlb.disabled=false;busy=false}
 }
-return{esc,style,nav,wire,favs,favBtn,setFav,printPanel,panelCounts,openPrint};
+const ai='<p class="kit-ai">※ この検索の情報は、AI（Claude）を使って公開されている資料から集めて整理しています。内容は必ず掲載元で確かめてください。</p>';
+function addAi(root){const h=root.querySelector('header .wrap');if(h&&!h.querySelector('.kit-ai'))h.insertAdjacentHTML('beforeend',ai)}
+return{addAi,esc,style,nav,wire,favs,favBtn,setFav,printPanel,panelCounts,openPrint};
 })();
 
 if(!document.getElementById('kks-font')){const l=document.createElement('link');l.id='kks-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap';document.head.appendChild(l)}
@@ -199,6 +202,7 @@ ROOT.querySelector('#list').insertAdjacentHTML('beforebegin',KIT.printPanel(''))
 ROOT.querySelector('#app .note').insertAdjacentHTML('afterend',KIT.nav(ROOT,'kyujin'));
 ROOT.insertAdjacentHTML('beforeend','<style>#kks .foot{align-items:center}#kks .gbox{margin:0 auto}</style>');
 KIT.wire(ROOT,()=>{});
+KIT.addAi(ROOT);
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})
 
 const __start=(J)=>{

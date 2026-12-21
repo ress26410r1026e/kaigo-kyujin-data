@@ -103,6 +103,7 @@ ${KIT.printPanel('')}
 <p class="note">【この検索について】公開されている資料から読み取った内容です。日程・会場・受講料は変わることがあります。申込や案内の前に、必ず「掲載元を見る」から確かめてください。作成：乗京</p>
 ${KIT.nav(ROOT,'kenshu')}
 </div></div>`;
+KIT.addAi(ROOT);
 const $=s=>ROOT.querySelector(s);
 const stt={kinds:new Set(),regs:new Set(),styles:new Set()};
 let D=[],shown=[],started=false;

@@ -16,6 +16,7 @@ ROOT.querySelector('#list').insertAdjacentHTML('beforebegin',KIT.printPanel(''))
 ROOT.querySelector('#app .note').insertAdjacentHTML('afterend',KIT.nav(ROOT,'kyujin'));
 ROOT.insertAdjacentHTML('beforeend','<style>#kks .foot{align-items:center}#kks .gbox{margin:0 auto}</style>');
 KIT.wire(ROOT,()=>{});
+KIT.addAi(ROOT);
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})
 
 const __start=(J)=>{

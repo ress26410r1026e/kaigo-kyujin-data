@@ -111,6 +111,7 @@ ${KIT.printPanel('')}
 <p class="note">【この検索について】兵庫県と県内41市町の公式ホームページなどを、<span id="chk"></span>に調べてまとめたものです。金額や条件は掲載元の表示を要約しています。予算に達して受付が終わっている場合や、年度が替わって内容が変わる場合があります。利用の前に必ず掲載元と担当窓口で確かめてください。作成：乗京</p>
 ${KIT.nav(ROOT,'josei')}
 </div>`;
+KIT.addAi(ROOT);
 const $=s=>ROOT.querySelector(s);
 const stt={q:new Set(),regs:new Set(),conds:new Set(),kinds:new Set()};
 let D=[],shown=[];
