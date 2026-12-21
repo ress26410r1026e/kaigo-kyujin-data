@@ -70,7 +70,7 @@ def norm(x):
 
 def main():
     pw = os.environ.get("KKS_KENSHU_PASSWORD", "")
-    if len(pw) < 8:
+    if len(pw) < 6:
         sys.exit("KKS_KENSHU_PASSWORD がありません")
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "dump":
