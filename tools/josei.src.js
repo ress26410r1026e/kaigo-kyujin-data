@@ -72,10 +72,10 @@ KIT.style();ROOT.classList.add('kitr');
 const QL={intro:'入門的研修',kanwa:'緩和型ヘルパー・生活支援サポーター（市町の研修）',seikatsu:'生活援助従事者研修',sho:'初任者研修',jitsu:'実務者研修',kaifuku:'介護福祉士',cm:'ケアマネジャー（介護支援専門員）',kakutan:'喀痰吸引等研修',sg:'障害福祉の研修（重度訪問・同行援護・行動援護）',other:'その他の研修'};
 const SG=['judo','dokou','kodo'];
 const qOf=x=>{const s=new Set();for(const c of x.q){s.add(SG.includes(c)?'sg':(QL[c]?c:'other'))}return [...s]};
-const KD={josei:'助成・補助',kashi:'返還免除つき貸付',muryo:'無料の研修'};
+const KD={josei:'助成・補助',kashi:'返還免除つき貸付',muryo:'無料の研修',kenshu:'市町の研修（詳細は窓口へ）'};
 const REGS=['神戸','阪神','東播磨','北播磨','中播磨','西播磨','但馬','丹波','淡路'];
 const CONDS={before:'働く前（内定時など）でも使える',nowait:'就労後の継続勤務の条件なし',kojin:'本人が申請できる',jigyosha:'事業所が申請する制度',nojumin:'住所（在住）の条件なし'};
-const NONE='猪名川町、稲美町、多可町、市川町、福崎町、神河町、相生市、太子町、丹波篠山市、南あわじ市';
+const NONE='多可町、市川町、神河町、相生市、太子町、丹波篠山市';
 const fv=KIT.favs('kjs-fav');
 
 ROOT.innerHTML=`<div class="wrap">${KIT.nav(ROOT,'josei')}</div>
@@ -101,6 +101,7 @@ ROOT.innerHTML=`<div class="wrap">${KIT.nav(ROOT,'josei')}</div>
 <p>多くの制度は年度ごとの予算の範囲で行われ、予算に達すると早く締め切られることがあります。受講の前に必ず「掲載元を見る」から最新の内容を確かめ、担当の窓口に相談してください。</p>
 <p>掲載元の資料が1年以上前のものは「〇〇年の資料」と表示しています。内容が変わっている可能性があります。</p>
 <p>「緩和型ヘルパー・生活支援サポーター」は、要支援の方などのお宅で家事援助だけを行う担い手の、市町の研修です。市町によって「生活支援サポーター」「生活支援員」「生活支援ヘルパー」など名前が違います。</p>
+<p>「市町の研修（詳細は窓口へ）」は、兵庫県の一覧（令和7年4月1日時点）に載っている市町の研修です。今年度の開催・受講料・日程が公式ページで確かめられなかったため、担当課の窓口を載せています。</p>
 <p>次の市町では、今回の調べで該当する制度が見つかりませんでした（兵庫県の制度は使えます）：${NONE}。</p>
 </details>
 <div class="sum"><div><b id="cnt">0</b> 件 <span class="what" id="what"></span></div><button class="reset" id="reset" type="button">条件をすべて解除</button></div>
@@ -159,7 +160,7 @@ function card(x){const on=fv.has(x.id);return `<article class="sub" data-id="${e
 <div class="tags"><span class="tg kd">${esc(KD[x.kind]||x.kind)}</span><span class="tg">${esc(x.c)}</span>${x.c!=='兵庫県'?`<span class="tg">${esc(x.r)}</span>`:''}</div>
 <h3>${esc(x.name)}</h3><p class="org">${esc(x.org)}</p>
 <div class="qbox"><span class="ql">対象の研修・資格</span><div class="qp">${qPills(x,true)}</div>${x.qn?`<small>${esc(x.qn)}</small>`:''}</div>
-<div class="amt">${x.kind==='muryo'?'費用':x.kind==='kashi'?'貸付額':'助成額'}：${esc(x.amt)}${x.scope?`<small>対象になる費用：${esc(x.scope)}</small>`:''}</div>
+<div class="amt">${(x.kind==='muryo'||x.kind==='kenshu')?'費用':x.kind==='kashi'?'貸付額':'助成額'}：${esc(x.amt)}${x.scope?`<small>対象になる費用：${esc(x.scope)}</small>`:''}</div>
 <div class="conds">${condsOf(x).map(([c,t])=>`<span class="cd ${c}">${esc(t)}</span>`).join('')}</div>
 <dl><dt>対象者</dt><dd>${esc(x.who)}</dd><dt>条件</dt><dd>${esc(x.cond)}</dd></dl>
 <details class="more"><summary>申請方法・受付期間・注意を見る</summary><dl><dt>申請方法</dt><dd>${esc(x.apply)}</dd><dt>受付期間</dt><dd>${esc(x.period)}</dd>${x.note?`<dt>注意</dt><dd>${esc(x.note)}</dd>`:''}</dl></details>
@@ -175,7 +176,7 @@ function render(){
 function counts(){KIT.panelCounts(ROOT,{all:D.length,fav:D.filter(x=>fv.has(x.id)).length,shown:shown.length})}
 function cell(x){return `<div class="tg"><span class="k">${esc(KD[x.kind]||'')}</span><span>${esc(x.c)}</span>${x.old?`<span>${esc(x.old)}年の資料</span>`:''}</div>
 <div class="t">${esc(x.name)}</div><div class="o">${esc(x.org)}</div>
-<div class="hl">${x.kind==='muryo'?'費用':x.kind==='kashi'?'貸付額':'助成額'}：${esc(x.amt)}</div>
+<div class="hl">${(x.kind==='muryo'||x.kind==='kenshu')?'費用':x.kind==='kashi'?'貸付額':'助成額'}：${esc(x.amt)}</div>
 <div class="r"><b>対象の研修</b><span class="qps">${qPills(x,false)}</span></div>
 <div class="r"><b>条件</b>${esc(condsOf(x).map(c=>c[1]).join('／'))}。${esc(x.cond)}</div>
 <div class="r"><b>対象者</b>${esc(x.who)}</div>
