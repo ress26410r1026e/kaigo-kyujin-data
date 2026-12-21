@@ -151,20 +151,22 @@ function match(x){
   const kw=$('#kw').value.trim().toLowerCase();
   if(kw&&![qOf(x).map(q=>QL[q]).join(' '),x.c,x.r,x.name,x.org,x.qn,x.who,x.cond,x.amt,x.scope,x.apply,x.period,x.note,KD[x.kind]].join(' ').toLowerCase().includes(kw))return false;
   return true}
+const links=x=>(x.links||[{u:x.u,src:x.src}]).map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener">掲載元を見る（${esc(l.label?l.label+'：':'')}${esc(l.src)}）</a>`).join('');
+const br=v=>esc(v).replace(/　【/g,'<br>【');
 const qText=x=>qOf(x).map(q=>QL[q]).join('、');
 const QC={intro:'c1',kanwa:'c1',seikatsu:'c1',sho:'c1',jitsu:'c1',kaifuku:'c1',cm:'c2',kakutan:'c3',sg:'c3',other:'c4'};
 const QS={kanwa:'緩和型ヘルパー・生活支援サポーター',cm:'ケアマネジャー',sg:'障害福祉の研修',other:'その他の研修'};
 const qPills=(x,hl)=>qOf(x).map(q=>`<span class="qq ${QC[q]}${hl&&stt.q.has(q)?' hit':''}">${esc(QS[q]||QL[q])}</span>`).join('');
-const upText=x=>x.old?`<span class="old">${esc(x.old)}年の資料（要確認）</span>`:`資料：${esc(x.up)}`;
+const upText=x=>x.old?`<span class="old">${esc(x.old)}年の資料（要確認）</span>`:`資料：${br(x.up)}`;
 function card(x){const on=fv.has(x.id);return `<article class="sub" data-id="${esc(x.id)}">
 <div class="tags"><span class="tg kd">${esc(KD[x.kind]||x.kind)}</span><span class="tg">${esc(x.c)}</span>${x.c!=='兵庫県'?`<span class="tg">${esc(x.r)}</span>`:''}</div>
-<h3>${esc(x.name)}</h3><p class="org">${esc(x.org)}</p>
-<div class="qbox"><span class="ql">対象の研修・資格</span><div class="qp">${qPills(x,true)}</div>${x.qn?`<small>${esc(x.qn)}</small>`:''}</div>
-<div class="amt">${(x.kind==='muryo'||x.kind==='kenshu')?'費用':x.kind==='kashi'?'貸付額':'助成額'}：${esc(x.amt)}${x.scope?`<small>対象になる費用：${esc(x.scope)}</small>`:''}</div>
+<h3>${esc(x.name)}</h3><p class="org">${br(x.org)}</p>
+<div class="qbox"><span class="ql">対象の研修・資格</span><div class="qp">${qPills(x,true)}</div>${x.qn?`<small>${br(x.qn)}</small>`:''}</div>
+<div class="amt">${(x.kind==='muryo'||x.kind==='kenshu')?'費用':x.kind==='kashi'?'貸付額':'助成額'}：${br(x.amt)}${x.scope?`<small>対象になる費用：${br(x.scope)}</small>`:''}</div>
 <div class="conds">${condsOf(x).map(([c,t])=>`<span class="cd ${c}">${esc(t)}</span>`).join('')}</div>
-<dl><dt>対象者</dt><dd>${esc(x.who)}</dd><dt>条件</dt><dd>${esc(x.cond)}</dd></dl>
-<details class="more"><summary>申請方法・受付期間・注意を見る</summary><dl><dt>申請方法</dt><dd>${esc(x.apply)}</dd><dt>受付期間</dt><dd>${esc(x.period)}</dd>${x.note?`<dt>注意</dt><dd>${esc(x.note)}</dd>`:''}</dl></details>
-<div class="foot"><span>${upText(x)}</span>${KIT.favBtn(x.id,on)}<a href="${esc(x.u)}" target="_blank" rel="noopener">掲載元を見る（${esc(x.src)}）</a></div>
+<dl><dt>対象者</dt><dd>${br(x.who)}</dd><dt>条件</dt><dd>${br(x.cond)}</dd></dl>
+<details class="more"><summary>申請方法・受付期間・注意を見る</summary><dl><dt>申請方法</dt><dd>${br(x.apply)}</dd><dt>受付期間</dt><dd>${br(x.period)}</dd>${x.note?`<dt>注意</dt><dd>${br(x.note)}</dd>`:''}</dl></details>
+<div class="foot"><span>${upText(x)}</span>${KIT.favBtn(x.id,on)}${links(x)}</div>
 </article>`}
 function render(){
   shown=D.filter(match);
@@ -183,7 +185,7 @@ function cell(x){return `<div class="tg"><span class="k">${esc(KD[x.kind]||'')}<
 ${x.scope?`<div class="r"><b>範囲</b>${esc(x.scope)}</div>`:''}
 <div class="r"><b>申請</b>${esc(x.apply)}</div>
 <div class="r"><b>期間</b>${esc(x.period)}</div>
-<div class="u">${esc(x.src)}：${esc(x.u)}</div>`}
+<div class="u">${(x.links||[{u:x.u,src:x.src}]).map(l=>esc((l.label?l.label+'：':'')+l.src+'：'+l.u)).join('<br>')}</div>`}
 
 $('#list').addEventListener('click',e=>{
   const b=e.target.closest('[data-fav]');if(b){const on=fv.toggle(b.dataset.fav);KIT.setFav(b,on);ga('josei_fav',{on:on?1:0});if($('#favonly').checked&&!on)render();else counts();return}
