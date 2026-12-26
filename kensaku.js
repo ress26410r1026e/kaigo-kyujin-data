@@ -12,7 +12,7 @@ const TABS=[
   {k:'josei',t:'資格取得助成',s:'受講料の助成・貸付',i:'💴',root:'kjs',js:'josei.js?v=20261226-5'},
   {k:'kenshu',t:'各種資格研修検索',s:'研修の日程・会場',i:'📚',root:'kns',js:'kenshu.js?v=20261226-5'},
   {k:'houkatsu',t:'地域包括支援センター',s:'（住所から担当をさがす）',i:'🏢',root:'hks',js:'houkatsu.js?v=20261226-2'},
-  {k:'madoguchi',t:'仕事の相談窓口・就職フェア',s:'（ハローワーク・面接会など）',i:'🤝',root:'sds',js:'shigoto.js?v=20261226-1'}];
+  {k:'madoguchi',t:'仕事の相談窓口・就職フェア',s:'（ハローワーク・面接会など）',i:'🤝',root:'sds',js:'shigoto.js?v=20261227-0011'}];
 if(!document.getElementById('kks-font')){const l=document.createElement('link');l.id='kks-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap';document.head.appendChild(l)}
 const css=`#kensaku{--band:#5b2650;--ink:#22182a;--sub:#5f5468;--line:#e6e0ea;color-scheme:light;font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:#fff}
 #kensaku *{box-sizing:border-box;min-width:0}

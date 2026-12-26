@@ -41,3 +41,5 @@
 #sds .split details{margin:10px 0 0;font-size:14px}#sds .split summary{cursor:pointer;min-height:32px;color:var(--sub)}#sds .split details p{margin:4px 0 0}#sds .split .chips{margin-top:10px}
 #sds .qrs{align-self:start}#sds .qrs figure{width:104px}#sds .qrs img{width:104px;height:104px}#sds dt{white-space:nowrap}
 @media(max-width:820px){#sds .card .in{grid-template-columns:minmax(0,1fr)}#sds .qrs{justify-content:center;gap:8px}#sds .qrs figure{width:min(104px,31%)}#sds .qrs img{width:100%;height:auto;aspect-ratio:1}}
+
+#sds .day{font-size:20px;line-height:1.4}#sds .day small{display:inline-block;font-size:14px;background:#fff;color:var(--band);border-radius:6px;padding:1px 10px;margin-right:10px;vertical-align:2px}#sds .nb{white-space:nowrap}
