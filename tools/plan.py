@@ -60,6 +60,8 @@ def plan(rows, d):
                 target.append({**ref, **{k: j.get(k) for k in "c a o n t g e p d q qn nb kj src u up exp".split()}, "why": "当番の地域" if j.get("c") in cities else "優先順位あり"})
             elif age(j) > LATE_DAYS:
                 late.append((age(j), {**ref, **{k: j.get(k) for k in "c a o n t g e p d q qn nb kj src u up exp".split()}, "why": "確認が遅れている"}))
+        elif j.get("wait"):  # 掲載停止を解いたあとの再開待ち：地域に関係なく確かめる
+            target.append({**ref, **{k: j.get(k) for k in "c a o n t g e p d q qn nb kj src u up exp".split()}, "why": "再開待ち"})
         else:
             off = day(j.get("off")) or day(j.get("chk")) or day(j.get("saved"))
             if off and (d - off).days >= ARCHIVE_DAYS:
@@ -125,7 +127,7 @@ if __name__ == "__main__":
     elif a and a[0] == "blocked":
         names = block_names(a[2])
         res = [{"id": r["id"], "version": r.get("version"), "n": r["data"].get("n"), "by": is_blocked(r["data"], names)}
-               for r in load(a[1]) if r["data"].get("pub") and is_blocked(r["data"], names)]
+               for r in load(a[1]) if (r["data"].get("pub") or r["data"].get("wait")) and is_blocked(r["data"], names)]
     else:
         sys.exit(__doc__)
     print(json.dumps(res, ensure_ascii=False, indent=1))
