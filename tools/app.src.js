@@ -128,7 +128,7 @@ ${KIT.cellSrc([{u:j.u,src:j.src}],'掲載元の更新日：'+esc(j.up)+(j.f?'':'
 $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;const on=fv.toggle(b.dataset.fav);KIT.setFav(b,on);ga('kyujin_fav',{on:on?1:0});if($('#favonly').checked&&!on)render();else counts()});
 $('#favonly').addEventListener('change',render);
 ROOT.querySelectorAll('.kit-go,.kit-dl').forEach(btn=>btn.addEventListener('click',()=>{
-  const m=(ROOT.querySelector('[name=kitpm]:checked')||{}).value||'shown';
+  const m=(ROOT.querySelector('[name^=kitpm]:checked')||{}).value||'shown';
   const items=m==='all'?J:m==='fav'?J.filter(j=>fv.has(j._id)):shown;
   ga('kyujin_print',{mode:m,count:items.length});
   KIT.openPrint({dl:btn.classList.contains('kit-dl'),items,cell,label:{all:'すべて',fav:'お気に入りのみ',shown:'いま表示している条件のもの'}[m],title:'介護士の求人検索（受講生用）',file:'介護士の求人'});

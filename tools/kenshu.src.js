@@ -163,7 +163,7 @@ function render(){
 function counts(){KIT.panelCounts(ROOT,{all:D.length,fav:D.filter(x=>fv.has(x.id)).length,shown:shown.length})}
 $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;const on=fv.toggle(b.dataset.fav);KIT.setFav(b,on);if($('#favonly').checked&&!on)render();else counts()});
 ROOT.querySelectorAll('.kit-go,.kit-dl').forEach(btn=>btn.addEventListener('click',()=>{
-  const m=(ROOT.querySelector('[name=kitpm]:checked')||{}).value||'shown';
+  const m=(ROOT.querySelector('[name^=kitpm]:checked')||{}).value||'shown';
   const items=m==='all'?D:m==='fav'?D.filter(x=>fv.has(x.id)):shown;
   KIT.openPrint({dl:btn.classList.contains('kit-dl'),items,cell,label:{all:'すべて',fav:'お気に入りのみ',shown:'いま表示している条件のもの'}[m],title:'資格取得の研修（兵庫県内）',file:'研修日程'});
 }));

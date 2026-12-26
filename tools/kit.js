@@ -32,17 +32,17 @@ const css=`
 .kitpv .bar .dl{background:#fff;color:#c0392b;border-color:#fff}
 .kitpv .bar .dl:disabled{opacity:.6;cursor:default}
 .kitpv .prog{font-size:14px;font-weight:700;color:#fff}
-.kit-up{position:fixed;right:14px;bottom:14px;z-index:9000;min-height:48px;padding:10px 18px;border-radius:999px;border:0;background:#5b2650;color:#fff;font:700 15px/1.2 ${FONT};box-shadow:0 4px 16px rgb(0 0 0/.25);cursor:pointer}
+.kit-up{position:fixed;right:14px;bottom:14px;z-index:9000;min-height:48px;padding:10px 18px;border-radius:999px;border:0;background:#8c6d2c;color:#fff;font:700 15px/1.2 ${FONT};box-shadow:0 4px 16px rgb(0 0 0/.25);cursor:pointer}
 .kit-up[hidden]{display:none}
-.kitpv{position:fixed;inset:0;z-index:99999;background:#e9e6ec;overflow:auto;font-family:${FONT};color:#22182a;color-scheme:light}
+.kitpv{position:fixed;inset:0;z-index:99999;background:#f3efe6;overflow:auto;font-family:${FONT};color:#22182a;color-scheme:light}
 .kitpv *{box-sizing:border-box}
-.kitpv .bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 16px;background:#5b2650;color:#fff}
+.kitpv .bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 16px;background:#8c6d2c;color:#fff}
 .kitpv .bar button{min-height:46px;padding:8px 18px;border-radius:999px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;border:2px solid #fff}
-.kitpv .bar .back{background:#fff;color:#5b2650}
+.kitpv .bar .back{background:#fff;color:#8c6d2c}
 .kitpv .bar .go{background:#e8553e;color:#fff;border-color:#e8553e}
 .kitpv .bar .go:disabled{opacity:.5;cursor:default}
 .kitpv .bar .cnt{font-weight:700;font-size:15px}
-.kitpv .bar p{margin:0;font-size:13px;flex-basis:100%;color:#f0dcec}
+.kitpv .bar p{margin:0;font-size:13px;flex-basis:100%;color:#fdf6e6}
 .kitpv .pages{padding:16px;display:grid;justify-content:center;gap:16px}
 .kitpv .none{background:#fff;border-radius:12px;padding:24px;font-size:16px;max-width:560px}
 .kitpv .pp{width:194mm;height:281mm;background:#fff;box-shadow:0 2px 10px rgb(0 0 0/.2);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,minmax(0,1fr)) 5mm;gap:2mm;overflow:hidden}
@@ -59,7 +59,7 @@ const css=`
 .kitpv .cell .o{font-size:.82em;color:#5f5468}
 .kitpv .cell .hl{font-weight:700;background:#fdeae6;border-radius:1mm;padding:.3mm 1.2mm}
 .kitpv .cell .r{font-size:.9em}
-.kitpv .cell .r b{color:#5b2650;margin-right:1mm}
+.kitpv .cell .r b{color:#8c6d2c;margin-right:1mm}
 .kitpv .cell .qq{display:inline-block;font-weight:700;border:.3mm solid;border-radius:3mm;padding:0 1.5mm;margin:0 .8mm .4mm 0;line-height:1.3}
 .kitpv .cell .qq.c1{background:#ffe9d6;border-color:#e08a45;color:#8a3d0c}
 .kitpv .cell .qq.c2{background:#e2efff;border-color:#5b8fd0;color:#1f4f8a}
@@ -70,6 +70,7 @@ const css=`
 .kitpv .cell .kq+.kq{margin-top:1mm}
 .kitpv .cell .kq span{flex:1;min-width:0;word-break:break-all}
 .kitpv .cell img.q{width:17mm;height:17mm;flex:none;image-rendering:pixelated}
+.kitpv .cell .qrow{display:flex;gap:4mm;margin-top:1mm}.kitpv .cell .qrow span{display:flex;flex-direction:column;align-items:center;font-size:8pt;color:#333}
 .kitpv .pf{grid-column:1/-1;font-size:8pt;color:#5f5468;display:flex;justify-content:space-between;align-items:center}
 @media print{
  html,body{background:#fff!important}
@@ -119,12 +120,12 @@ const favBtn=(id,on)=>`<button type="button" class="fav" data-fav="${esc(id)}" a
 function setFav(b,on){b.setAttribute('aria-pressed',on);b.querySelector('.h').textContent=on?'♥':'♡';b.querySelector('.w').textContent=on?'お気に入り済み':'お気に入り'}
 
 /* 印刷パネル */
-const printPanel=(per)=>{per=per===4?4:8;return `<section class="kit-print" aria-label="印刷・PDF">
+const printPanel=(per)=>{per=per===4?4:8;const nm='kitpm'+(window.__kitpm=(window.__kitpm||0)+1);return `<section class="kit-print" aria-label="印刷・PDF">
 <h2>印刷・PDFにする（A4の1枚に${per}件）</h2>
 <div class="opts" role="radiogroup" aria-label="印刷するもの">
-<label><input type="radio" name="kitpm" value="all"> すべて（<b data-kc="all">0</b>件）</label>
-<label><input type="radio" name="kitpm" value="fav"> お気に入りのみ ♥（<b data-kc="fav">0</b>件）</label>
-<label><input type="radio" name="kitpm" value="shown" checked> いま条件で表示しているもの（<b data-kc="shown">0</b>件）</label>
+<label><input type="radio" name="${nm}" value="all"> すべて（<b data-kc="all">0</b>件）</label>
+<label><input type="radio" name="${nm}" value="fav"> お気に入りのみ ♥（<b data-kc="fav">0</b>件）</label>
+<label><input type="radio" name="${nm}" value="shown" checked> いま条件で表示しているもの（<b data-kc="shown">0</b>件）</label>
 </div>
 <div class="row"><button type="button" class="kit-go">🖨 印刷画面をひらく</button><button type="button" class="kit-dl">⬇ PDFでダウンロード</button><small>「PDFでダウンロード」は、A4に${per}件ずつ並べたPDFファイルをそのまま保存します（少し時間がかかります）。</small></div>
 </section>`};
@@ -145,7 +146,7 @@ function openPrint(o){
   for(let p=0;p<pages;p++){
     h+=`<section class="pp${per===4?' p4':''}">`;
     for(let i=0;i<per;i++){const it=o.items[p*per+i];h+=it?`<article class="cell"><div class="cb">${o.cell(it)}</div></article>`:'<div class="cell blank"></div>'}
-    h+=`<div class="pf"><span>${esc(o.title)}　印刷日：${ds}</span><span>${p+1} / ${pages}</span></div></section>`;
+    h+=`<div class="pf"><span>${esc(o.title)}　印刷日：${ds}${o.note?'　'+esc(o.note):''}</span><span>${p+1} / ${pages}</span></div></section>`;
   }
   h+='</div>';
   const pv=document.createElement('div');pv.className='kitpv';pv.setAttribute('role','dialog');pv.setAttribute('aria-modal','true');pv.setAttribute('aria-label','印刷の確認');pv.innerHTML=h;
@@ -202,7 +203,9 @@ function qrSrc(u){
 const qrImg=(u,cls)=>{const d=qrSrc(u);return d?`<img class="${cls||''}" src="${d}" alt="掲載元のQRコード" width="76" height="76">`:''};
 function srcBox(list){return `<div class="kit-src">${list.map(l=>`<div class="kit-qr">${qrImg(l.u)}<div><a href="${esc(l.u)}" target="_blank" rel="noopener">掲載元を見る（${esc(l.label?l.label+'：':'')}${esc(l.src||'')}）</a><span class="kit-url">${esc(l.u)}</span></div></div>`).join('')}</div>`}
 function cellSrc(list,pre){return `<div class="u">${pre?`<div>${pre}</div>`:''}${list.map(l=>`<div class="kq"><span>${esc(l.label?l.label+'：':'')}${esc(l.src||'')}<br>${esc(l.u)}</span>${qrImg(l.u,'q')}</div>`).join('')}</div>`}
+/* 印刷の枠の下に、QRコードを横に並べる（l＝[名前,URL]の一覧、t＝その上の文字） */
+function cellQrs(l,t){return `<div class="u"><div>${t}</div><div class="qrow">${l.map(([n,u])=>`<span>${qrImg(u,'q')}${esc(n)}</span>`).join('')}</div></div>`}
 const ai='<p class="kit-ai">※ この検索の情報は、AIを使って公開されている資料から集めて整理しています。内容は必ず掲載元で確かめてください。</p>';
 function addAi(root){const h=root.querySelector('header .wrap');if(h&&!h.querySelector('.kit-ai'))h.insertAdjacentHTML('beforeend',ai)}
-return{srcBox,cellSrc,addAi,esc,style,nav,wire,favs,favBtn,setFav,printPanel,panelCounts,openPrint};
+return{srcBox,cellSrc,cellQrs,addAi,esc,style,nav,wire,favs,favBtn,setFav,printPanel,panelCounts,openPrint};
 })();

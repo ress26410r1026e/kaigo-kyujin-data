@@ -47,7 +47,7 @@ def main(m):
     w=rd('madoguchi.json')
     D={'at':w['at'],'ea':d['at'],'o':w['o'],'z':w['z'],'e':[[e[k] for k in KEYS[:14]]+[[e['flyer_name'],e['flyer']] if e['flyer'] else ''] for e in live]}
     r=lambda f:open(f,encoding='utf8').read()
-    j=r(H+'/body.js').replace('/*CSS*/',r(H+'/style.css')).replace('/*QR*/',r(RT+'/tools/vendor/qrcode.js')).replace('/*DATA*/',json.dumps(D,ensure_ascii=False,separators=(',',':')))
+    j=r(H+'/body.js').replace('/*CSS*/',r(H+'/style.css')).replace('/*QR*/',r(RT+'/tools/vendor/qrcode.js')).replace('/*KIT*/',r(RT+'/tools/kit.js')).replace('/*DATA*/',json.dumps(D,ensure_ascii=False,separators=(',',':')))
     open(RT+'/shigoto.js','w',encoding='utf8').write(j)
     k=r(RT+'/kensaku.js');v=today.strftime('%Y%m%d')+T.datetime.now().strftime('-%H%M');k,n=re.subn(r'shigoto\.js\?v=[\w-]+','shigoto.js?v='+v,k)
     if n!=1: print('kensaku.js の版番号が見つかりません');sys.exit(1)

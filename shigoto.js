@@ -2293,8 +2293,222 @@ var qrcode = function() {
 
 // （AMD/CommonJS への書き出し部分は、ホームページ側の読み込み方式とぶつからないよう削除）
 
+/* 共通部品（戻るボタン・お気に入り・A4に8件の印刷）
+   tools/build_js.py で josei.js と app-v2.js に埋め込みます。 */
+const KIT=(()=>{
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const FONT='"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif';
+const css=`
+.kitr .kit-nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0;align-items:center}
+.kitr .kit-nav .lb{font-size:13px;color:var(--sub);font-weight:700;margin-right:2px}
+.kitr .kit-nav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--band);font-weight:700;font-size:15px;text-decoration:none;background:#fff;color:var(--band);line-height:1.2}
+.kitr .kit-nav a[aria-current=page]{background:var(--band);color:#fff}
+.kitr .kit-nav a:hover{filter:brightness(.95)}
+.kitr .kit-nav a:focus-visible,.kitr .fav:focus-visible,.kitr .kit-go:focus-visible,.kit-up:focus-visible{outline:3px solid #e8553e;outline-offset:2px}
+.kitr .fav{appearance:none;display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:4px 12px;border-radius:999px;border:1.5px solid #e8553e;background:#fff;color:#e8553e;font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.kitr .fav .h{font-size:18px;line-height:1}
+.kitr .fav[aria-pressed=true]{background:#e8553e;color:#fff}
+.kitr .kit-print{background:var(--chip);border-radius:14px;padding:14px 16px;margin:0 0 16px;display:grid;gap:10px}
+.kitr .kit-print h2{font-size:17px;margin:0}
+.kitr .kit-print .opts{display:flex;flex-wrap:wrap;gap:6px 18px}
+.kitr .kit-print label{display:inline-flex;gap:8px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.kitr .kit-print input{width:20px;height:20px;accent-color:#e8553e}
+.kitr .kit-print .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.kitr .kit-go{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:8px 20px;border:0;border-radius:10px;background:#e8553e;color:#fff;cursor:pointer}
+.kitr .kit-print small{color:var(--sub);font-size:13px}
+.kitr .kit-src{display:grid;gap:8px;width:100%}
+.kitr .kit-qr{display:flex;gap:10px;align-items:center}
+.kitr .kit-qr img{width:76px;height:76px;flex:none;image-rendering:pixelated;border:1px solid #eee;border-radius:4px;background:#fff}
+.kitr .kit-qr a{color:#e8553e;font-weight:700;font-size:14px}
+.kitr .kit-url{display:block;font-size:12px;color:var(--sub);word-break:break-all;line-height:1.4;margin-top:2px}
+.kitr .kit-ai{font-size:12px!important;opacity:.85;margin:8px 0 0!important;line-height:1.5}
+.kitr .kit-dl{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:8px 20px;border:2px solid #e8553e;border-radius:10px;background:#fff;color:#e8553e;cursor:pointer}
+.kitr .kit-dl:focus-visible{outline:3px solid #e8553e;outline-offset:2px}
+.kitpv .bar .dl{background:#fff;color:#c0392b;border-color:#fff}
+.kitpv .bar .dl:disabled{opacity:.6;cursor:default}
+.kitpv .prog{font-size:14px;font-weight:700;color:#fff}
+.kit-up{position:fixed;right:14px;bottom:14px;z-index:9000;min-height:48px;padding:10px 18px;border-radius:999px;border:0;background:#8c6d2c;color:#fff;font:700 15px/1.2 ${FONT};box-shadow:0 4px 16px rgb(0 0 0/.25);cursor:pointer}
+.kit-up[hidden]{display:none}
+.kitpv{position:fixed;inset:0;z-index:99999;background:#f3efe6;overflow:auto;font-family:${FONT};color:#22182a;color-scheme:light}
+.kitpv *{box-sizing:border-box}
+.kitpv .bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 16px;background:#8c6d2c;color:#fff}
+.kitpv .bar button{min-height:46px;padding:8px 18px;border-radius:999px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;border:2px solid #fff}
+.kitpv .bar .back{background:#fff;color:#8c6d2c}
+.kitpv .bar .go{background:#e8553e;color:#fff;border-color:#e8553e}
+.kitpv .bar .go:disabled{opacity:.5;cursor:default}
+.kitpv .bar .cnt{font-weight:700;font-size:15px}
+.kitpv .bar p{margin:0;font-size:13px;flex-basis:100%;color:#fdf6e6}
+.kitpv .pages{padding:16px;display:grid;justify-content:center;gap:16px}
+.kitpv .none{background:#fff;border-radius:12px;padding:24px;font-size:16px;max-width:560px}
+.kitpv .pp{width:194mm;height:281mm;background:#fff;box-shadow:0 2px 10px rgb(0 0 0/.2);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,minmax(0,1fr)) 5mm;gap:2mm;overflow:hidden}
+.kitpv .pp.p4{grid-template-rows:repeat(2,minmax(0,1fr)) 5mm}
+.kitpv .cell{border:.35mm solid #8a7d92;border-radius:2mm;padding:2.2mm 2.8mm;overflow:hidden;font-size:12pt;line-height:1.32;display:flex;flex-direction:column;gap:.6mm;position:relative;word-break:break-word}
+.kitpv .cell.blank{border:.3mm dashed #ddd}
+.kitpv .cell .cb{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:.6mm;position:relative}
+.kitpv .cell .cb.cut::after{content:"…続きは掲載元で確認";position:absolute;right:0;bottom:0;background:#fff;padding:0 1mm;font-size:7pt;color:#8a5a00}
+.kitpv .cell .tg{display:flex;flex-wrap:wrap;gap:1mm;font-size:.78em}
+.kitpv .cell .tg span{border:.25mm solid #8a7d92;border-radius:1mm;padding:0 1.2mm;white-space:nowrap}
+.kitpv .cell .tg .k{background:#fff0e3;border-color:#b4560f;color:#b4560f;font-weight:700}
+.kitpv .cell .tg .s{background:#e1f4f6;border-color:#0d6e78;color:#0d6e78;font-weight:700}
+.kitpv .cell .t{font-weight:700;font-size:1.04em;line-height:1.25}
+.kitpv .cell .o{font-size:.82em;color:#5f5468}
+.kitpv .cell .hl{font-weight:700;background:#fdeae6;border-radius:1mm;padding:.3mm 1.2mm}
+.kitpv .cell .r{font-size:.9em}
+.kitpv .cell .r b{color:#8c6d2c;margin-right:1mm}
+.kitpv .cell .qq{display:inline-block;font-weight:700;border:.3mm solid;border-radius:3mm;padding:0 1.5mm;margin:0 .8mm .4mm 0;line-height:1.3}
+.kitpv .cell .qq.c1{background:#ffe9d6;border-color:#e08a45;color:#8a3d0c}
+.kitpv .cell .qq.c2{background:#e2efff;border-color:#5b8fd0;color:#1f4f8a}
+.kitpv .cell .qq.c3{background:#dcf3ef;border-color:#3ea592;color:#11604f}
+.kitpv .cell .qq.c4{background:#efedf2;border-color:#9a93a3;color:#4a4352}
+.kitpv .cell .u{flex:none;font-size:6.5pt;line-height:1.3;color:#5f5468;word-break:break-all;padding-top:.8mm;border-top:.25mm dashed #ccc}
+.kitpv .cell .kq{display:flex;gap:2mm;align-items:flex-end;justify-content:space-between}
+.kitpv .cell .kq+.kq{margin-top:1mm}
+.kitpv .cell .kq span{flex:1;min-width:0;word-break:break-all}
+.kitpv .cell img.q{width:17mm;height:17mm;flex:none;image-rendering:pixelated}
+.kitpv .cell .qrow{display:flex;gap:4mm;margin-top:1mm}.kitpv .cell .qrow span{display:flex;flex-direction:column;align-items:center;font-size:8pt;color:#333}
+.kitpv .pf{grid-column:1/-1;font-size:8pt;color:#5f5468;display:flex;justify-content:space-between;align-items:center}
+@media print{
+ html,body{background:#fff!important}
+ body.kit-printing>*:not(.kitpv){display:none!important}
+ .kitpv{position:static;overflow:visible;background:#fff;inset:auto}
+ .kitpv .bar,.kit-up{display:none!important}
+ .kitpv .pages{padding:0;display:block;zoom:1!important}
+ .kitpv .pp{box-shadow:none;break-after:page;page-break-after:always;margin:0}
+ .kitpv .pp:last-child{break-after:auto;page-break-after:auto}
+ .kitpv *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}`;
+let styled=false;
+function style(){if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)}
+
+/* 戻るボタン（研修サイトのトップ／求人検索のトップ／助成検索のトップ） */
+function links(root){
+  const d=root.dataset;
+  const G='https://ress26410r1026e.github.io/kaigo-kyujin-data/';
+  return [
+    ['top','ホームページ（研修）',d.top||'https://link-style.net/kaigokensyu/'],
+    ['kenshu','資格研修の検索',d.kenshu||G+'kenshu.html'],
+    ['josei','資格取得助成の検索',d.josei||G+'josei.html'],
+    ['kyujin','求人の検索',d.kyujin||G+'kyujin.html']];
+}
+function nav(root,here){
+  return `<nav class="kit-nav" aria-label="ページの移動"><span class="lb">移動：</span>${links(root).map(([k,t,u])=>k===here
+    ?`<a href="#" data-kit-top aria-current="page">↑ ${esc(t)}（このページの先頭へ）</a>`
+    :`<a href="${esc(u)}">${k==='top'?'🏠':'→'} ${esc(t)}</a>`).join('')}</nav>`;
+}
+function wire(root,onTop){
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-kit-top]');if(!a)return;e.preventDefault();onTop&&onTop();root.scrollIntoView({behavior:'smooth',block:'start'})});
+  if(document.querySelector('.kit-up'))return;
+  const b=document.createElement('button');b.type='button';b.className='kit-up';b.hidden=true;b.textContent='↑ 検索のトップへ';
+  b.addEventListener('click',()=>root.scrollIntoView({behavior:'smooth',block:'start'}));
+  document.body.appendChild(b);
+  const upd=()=>{b.hidden=!(window.scrollY>700)||!!document.querySelector('.kitpv')};
+  window.addEventListener('scroll',upd,{passive:true});upd();
+}
+
+/* お気に入り（この端末のブラウザに保存） */
+function favs(key){
+  let s=new Set();try{s=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch(e){}
+  const save=()=>{try{localStorage.setItem(key,JSON.stringify([...s]))}catch(e){}};
+  return{has:id=>s.has(id),toggle:id=>{s.has(id)?s.delete(id):s.add(id);save();return s.has(id)}};
+}
+const favBtn=(id,on)=>`<button type="button" class="fav" data-fav="${esc(id)}" aria-pressed="${on}"><span class="h" aria-hidden="true">${on?'♥':'♡'}</span><span class="w">${on?'お気に入り済み':'お気に入り'}</span></button>`;
+function setFav(b,on){b.setAttribute('aria-pressed',on);b.querySelector('.h').textContent=on?'♥':'♡';b.querySelector('.w').textContent=on?'お気に入り済み':'お気に入り'}
+
+/* 印刷パネル */
+const printPanel=(per)=>{per=per===4?4:8;const nm='kitpm'+(window.__kitpm=(window.__kitpm||0)+1);return `<section class="kit-print" aria-label="印刷・PDF">
+<h2>印刷・PDFにする（A4の1枚に${per}件）</h2>
+<div class="opts" role="radiogroup" aria-label="印刷するもの">
+<label><input type="radio" name="${nm}" value="all"> すべて（<b data-kc="all">0</b>件）</label>
+<label><input type="radio" name="${nm}" value="fav"> お気に入りのみ ♥（<b data-kc="fav">0</b>件）</label>
+<label><input type="radio" name="${nm}" value="shown" checked> いま条件で表示しているもの（<b data-kc="shown">0</b>件）</label>
+</div>
+<div class="row"><button type="button" class="kit-go">🖨 印刷画面をひらく</button><button type="button" class="kit-dl">⬇ PDFでダウンロード</button><small>「PDFでダウンロード」は、A4に${per}件ずつ並べたPDFファイルをそのまま保存します（少し時間がかかります）。</small></div>
+</section>`};
+function panelCounts(root,c){for(const k in c){const el=root.querySelector(`[data-kc="${k}"]`);if(el)el.textContent=c[k]}}
+
+/* A4に8件の印刷画面 */
+let pageStyle=null,openState=false;
+function fit(cell){const cb=cell.querySelector('.cb')||cell;const u=cb.querySelector(':scope>.u');if(u&&cb!==cell)cell.appendChild(u);
+  let s=12;cb.style.fontSize=s+'pt';while(cb.scrollHeight>cb.clientHeight+1&&s>6.5){s-=.5;cb.style.fontSize=s+'pt'}if(cb.scrollHeight>cb.clientHeight+1)cb.classList.add('cut')}
+function closeUI(){const pv=document.querySelector('.kitpv');if(pv)pv.remove();if(pageStyle){pageStyle.remove();pageStyle=null}document.body.classList.remove('kit-printing');document.documentElement.style.overflow='';openState=false;window.dispatchEvent(new Event('scroll'))}
+window.addEventListener('popstate',()=>{if(openState)closeUI()});
+function openPrint(o){
+  style();closeUI();
+  const per=o.per===4?4:8,n=o.items.length,pages=Math.ceil(n/per);
+  const d=new Date(),ds=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`,ymd=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  let h=`<div class="bar"><button class="back" type="button">← 一覧に戻る</button><button class="go" type="button"${n?'':' disabled'}>🖨 印刷する</button><button class="dl" type="button"${n?'':' disabled'}>⬇ PDFでダウンロード</button><span class="prog" aria-live="polite"></span><span class="cnt">${esc(o.label)}：${n}件（A4 ${pages}枚）</span><p>「PDFでダウンロード」はPDFファイルをそのまま保存します。印刷画面から「PDFに保存」を選んでも作れます。文字は12ptを基本に、入りきらない枠だけ小さくしています。</p></div><div class="pages">`;
+  if(!n)h+=`<p class="none">印刷するものがありません。${o.label.includes('お気に入り')?'一覧の「♡ お気に入り」を押して選んでから、もう一度ひらいてください。':'条件を変えてから、もう一度ひらいてください。'}</p>`;
+  for(let p=0;p<pages;p++){
+    h+=`<section class="pp${per===4?' p4':''}">`;
+    for(let i=0;i<per;i++){const it=o.items[p*per+i];h+=it?`<article class="cell"><div class="cb">${o.cell(it)}</div></article>`:'<div class="cell blank"></div>'}
+    h+=`<div class="pf"><span>${esc(o.title)}　印刷日：${ds}${o.note?'　'+esc(o.note):''}</span><span>${p+1} / ${pages}</span></div></section>`;
+  }
+  h+='</div>';
+  const pv=document.createElement('div');pv.className='kitpv';pv.setAttribute('role','dialog');pv.setAttribute('aria-modal','true');pv.setAttribute('aria-label','印刷の確認');pv.innerHTML=h;
+  document.body.appendChild(pv);document.body.classList.add('kit-printing');document.documentElement.style.overflow='hidden';
+  pageStyle=document.createElement('style');pageStyle.textContent='@page{size:A4 portrait;margin:8mm}';document.head.appendChild(pageStyle);
+  pv.querySelectorAll('.cell:not(.blank)').forEach(fit);
+  const pg=pv.querySelector('.pages'),pp=pv.querySelector('.pp');
+  if(pp){const z=Math.min(1,(pv.clientWidth-32)/pp.offsetWidth);if(z<1)pg.style.zoom=z}
+  try{history.pushState({kitpv:1},'')}catch(e){}
+  openState=true;window.dispatchEvent(new Event('scroll'));
+  const back=()=>{if(history.state&&history.state.kitpv)history.back();else closeUI()};
+  pv.querySelector('.back').addEventListener('click',back);
+  pv.addEventListener('keydown',e=>{if(e.key==='Escape')back()});
+  pv.querySelector('.go').addEventListener('click',()=>{const t=document.title;document.title=o.file+'_'+ymd;const r=()=>{document.title=t;window.removeEventListener('afterprint',r)};window.addEventListener('afterprint',r);window.print();setTimeout(r,3000)});
+  const dlb=pv.querySelector('.dl');
+  dlb.addEventListener('click',()=>downloadPdf(pv,o,ymd));
+  pv.querySelector('.back').focus();
+  if(o.dl&&n)downloadPdf(pv,o,ymd);
+}
+const LIBS=['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
+function loadScript(u){return new Promise((ok,ng)=>{if(document.querySelector(`script[src="${u}"]`)){ok();return}const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>ng(new Error('load'));document.head.appendChild(s)})}
+let busy=false;
+async function downloadPdf(pv,o,ymd){
+  if(busy)return;busy=true;
+  const prog=pv.querySelector('.prog'),dlb=pv.querySelector('.dl'),pg=pv.querySelector('.pages');
+  dlb.disabled=true;prog.textContent='PDFを作っています…';
+  const z=pg.style.zoom;
+  try{
+    for(const u of LIBS)await loadScript(u);
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    pg.style.zoom='';
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+    pdf.setProperties({title:o.title,subject:o.label});
+    const pages=[...pv.querySelectorAll('.pp')];
+    for(let i=0;i<pages.length;i++){
+      prog.textContent=`PDFを作っています…（${i+1} / ${pages.length} 枚目）`;
+      const c=await window.html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
+      if(i)pdf.addPage();
+      pdf.addImage(c.toDataURL('image/jpeg',0.85),'JPEG',8,8,194,281);
+    }
+    pdf.save(`${o.file}_${ymd}.pdf`);
+    prog.textContent='✓ PDFを保存しました';
+  }catch(e){prog.textContent='PDFを作れませんでした。「印刷する」から「PDFに保存」を選んでください。'}
+  finally{pg.style.zoom=z;dlb.disabled=false;busy=false}
+}
+/* QRコード（掲載元のURL） */
+const qrCache={};
+function qrSrc(u){
+  if(qrCache[u])return qrCache[u];
+  let s=u;try{s=encodeURI(decodeURI(u))}catch(e){}
+  try{const q=qrcode(0,'M');q.addData(s);q.make();return qrCache[u]=q.createDataURL(4,2)}catch(e){return ''}
+}
+const qrImg=(u,cls)=>{const d=qrSrc(u);return d?`<img class="${cls||''}" src="${d}" alt="掲載元のQRコード" width="76" height="76">`:''};
+function srcBox(list){return `<div class="kit-src">${list.map(l=>`<div class="kit-qr">${qrImg(l.u)}<div><a href="${esc(l.u)}" target="_blank" rel="noopener">掲載元を見る（${esc(l.label?l.label+'：':'')}${esc(l.src||'')}）</a><span class="kit-url">${esc(l.u)}</span></div></div>`).join('')}</div>`}
+function cellSrc(list,pre){return `<div class="u">${pre?`<div>${pre}</div>`:''}${list.map(l=>`<div class="kq"><span>${esc(l.label?l.label+'：':'')}${esc(l.src||'')}<br>${esc(l.u)}</span>${qrImg(l.u,'q')}</div>`).join('')}</div>`}
+/* 印刷の枠の下に、QRコードを横に並べる（l＝[名前,URL]の一覧、t＝その上の文字） */
+function cellQrs(l,t){return `<div class="u"><div>${t}</div><div class="qrow">${l.map(([n,u])=>`<span>${qrImg(u,'q')}${esc(n)}</span>`).join('')}</div></div>`}
+const ai='<p class="kit-ai">※ この検索の情報は、AIを使って公開されている資料から集めて整理しています。内容は必ず掲載元で確かめてください。</p>';
+function addAi(root){const h=root.querySelector('header .wrap');if(h&&!h.querySelector('.kit-ai'))h.insertAdjacentHTML('beforeend',ai)}
+return{srcBox,cellSrc,cellQrs,addAi,esc,style,nav,wire,favs,favBtn,setFav,printPanel,panelCounts,openPrint};
+})();
+
 const D={"at":"2026年12月26日","ea":"2026年12月26日","o":[["ハローワーク神戸","650-0025","神戸市中央区相生町1-3-1","078-362-8609","078-362-2027","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク神戸 三田出張所","669-1531","三田市天神1-5-25","079-563-8609","079-563-8607","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク灘","657-0833","神戸市灘区大内通5-2-2","078-861-8609","078-861-8001","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク尼崎","660-0827","尼崎市西大物町12-41 アマゴッタ2階","06-7664-8609","06-6487-0353","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク西宮","662-0911","西宮市池田町13-3 JR西宮駅南庁舎2～4階","0798-22-8600","0798-22-8627","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク姫路","670-0947","姫路市北条字中道250","079-222-8609","079-222-8611","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク加古川","675-0017","加古川市野口町良野1742","079-421-8609","079-422-2613","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク伊丹","664-0881","伊丹市昆陽1-1-6 伊丹労働総合庁舎","072-772-8609","072-772-8629","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク明石","673-0891","明石市大明石町2-3-37","078-912-2277","078-912-2297","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク豊岡","668-0024","豊岡市寿町8-4","0796-23-3101","0796-24-4881","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク豊岡 香住出張所","669-6544","美方郡香美町香住区香住844-1","0796-36-0136","0796-36-3471","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク豊岡 八鹿出張所","667-0021","養父市八鹿町八鹿1121-1","079-662-2217","079-662-7169","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク豊岡 和田山分室","669-5202","朝来市和田山町東谷105-2","079-672-2116","079-672-0838","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク西脇","677-0015","西脇市西脇885-30 西脇地方合同庁舎","0795-22-3181","0795-22-3969","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク洲本","656-0021","洲本市塩屋2丁目4-5 兵庫県洲本総合庁舎1階","0799-22-0620","0799-22-6750","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク柏原","669-3309","丹波市柏原町柏原1569","0795-72-1070","0795-72-1282","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク柏原 篠山出張所","669-2341","丹波篠山市郡家403-11","079-552-0092","079-552-5579","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク西神","651-2273","神戸市西区糀台5-3-8","078-991-1100","078-991-7244","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク龍野","679-4167","たつの市龍野町富永1005-48","0791-62-0981","0791-62-0989","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク龍野 相生出張所","678-0031","相生市旭1-3-18 相生地方合同庁舎","0791-22-0920","0791-22-0939","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク龍野 赤穂出張所","678-0232","赤穂市中広字北907-8","0791-42-2376","0791-43-7908","平日 8:30～17:15","仕事の相談と紹介、雇用保険、職業訓練の相談ができます。雇用保険の適用手続きは16:00までです。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワーク尼崎 人材支援総合コーナー","660-0827","尼崎市西大物町12-41 アマゴッタ2階","06-7664-8607","","平日 8:30～17:15","医療・介護・保育・建設・警備・運輸の仕事を探す人の専門窓口です。資格や経験がない人も相談できます。","gk","ハローワーク尼崎「人材支援総合コーナー」（2026年12月確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/newpage_05104.html",["人材支援総合コーナーの案内（2022年3月）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/001659646.pdf"]],["ハローワーク西宮 人材支援総合コーナー","662-0911","西宮市池田町13-3 JR西宮駅南庁舎2～4階","0798-22-8600","","平日 8:30～17:15","医療・介護・保育・建設・警備・運輸の仕事を探す人の専門窓口です。資格や経験がない人も相談できます。電話は音声案内のあと「41#」を押します。","gk","ハローワーク西宮「イベント情報」（2026年12月確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/newpage_00388.html",["ハローワーク西宮 人材支援総合コーナーのチラシ（2022年）","https://www.nishi.or.jp/kurashi/rodo/shigoto/fukushijinzai.files/2022hellowork-chirashi.pdf"]],["ハローワーク伊丹 人材支援総合コーナー","664-0881","伊丹市昆陽1-1-6 伊丹労働総合庁舎","072-772-8616","","平日 8:30～17:15","医療・介護・保育・建設・警備・運輸の仕事を探す人の専門窓口です。資格や経験がない人も相談できます。","gk","兵庫労働局「人材支援総合コーナー」案内（2022年3月）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/001659646.pdf",["ハローワーク伊丹 人材支援総合コーナーのチラシ","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/002104250.pdf"]],["ハローワーク神戸 人材支援総合コーナー","650-0025","神戸市中央区相生町1-3-1","078-362-4602","","平日 8:30～17:15","医療・介護・保育・建設・警備・運輸の仕事を探す人の専門窓口です。資格や経験がない人も相談できます。","gk","ハローワーク神戸「人材支援総合コーナー」（2026年12月確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/newpage_03691.html",["ハローワーク神戸 人材支援総合コーナーのチラシ","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/002131825.pdf"]],["ハローワーク灘 人材支援総合コーナー","657-0833","神戸市灘区大内通5-2-2","078-861-7982","","平日 8:30～17:15","医療・介護・保育・建設・警備・運輸の仕事を探す人の専門窓口です。資格や経験がない人も相談できます。","gk","兵庫労働局「人材支援総合コーナー」案内（2022年3月）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/001659646.pdf",["人材支援総合コーナーの案内（2022年3月）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/001659646.pdf"]],["ハローワーク姫路 人材支援総合コーナー","670-0947","姫路市北条字中道250","079-222-4431","","平日 8:30～17:15","医療・介護・保育・建設・警備・運輸の仕事を探す人の専門窓口です。資格や経験がない人も相談できます。","gk","兵庫労働局「人材支援総合コーナー」案内（2022年3月）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/001659646.pdf",["人材支援総合コーナーの案内（2022年3月）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/001659646.pdf"]],["ハローワーク加古川 人材支援総合コーナー","675-0017","加古川市野口町良野1742","079-421-8624","","平日 8:30～17:15","医療・介護・保育・建設・警備・運輸の仕事を探す人の専門窓口です。資格や経験がない人も相談できます。","gk","兵庫労働局「人材支援総合コーナー」案内（2022年3月）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/001659646.pdf",["人材支援総合コーナーの案内（2022年3月）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/001659646.pdf"]],["ハローワーク明石 人材支援総合コーナー","673-0891","明石市大明石町2-3-37","078-912-2305","","平日 8:30～17:15","医療・介護・保育・建設・警備・運輸の仕事を探す人の専門窓口です。資格や経験がない人も相談できます。","gk","兵庫労働局「人材支援総合コーナー」案内（2022年3月）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/001659646.pdf",["人材支援総合コーナーの案内（2022年3月）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/001659646.pdf"]],["兵庫県福祉人材センター","651-0062","神戸市中央区坂口通2-1-1 兵庫県福祉センター1階","078-271-3881","078-271-3882","平日 8:45～17:30","福祉・介護の仕事の無料職業紹介、資格の取り方の相談、就職フェアを行う県の指定機関です。県内どこに住んでいても、予約なしで相談できます。","k","兵庫県福祉人材センター「福祉の相談をしたい」（2026年12月確認）","https://hyogo-fukushijob.com/recruit/consultation/",["ハローワークでの巡回相談の日程（2026年度）","https://hyogo-fukushijob.com/cms2/wp-content/uploads/2026/03/hellowork_r8.pdf"]],["マザーズハローワーク尼崎","661-0012","尼崎市南塚口町2-12-18 塚口若松ビル2階","06-6421-0810","06-6429-2027","平日 9:00～17:00","子育てや介護と両立できる仕事の相談ができます。雇用保険と職業訓練の手続きはできません。","w","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["しごとサポートウェーブにしきた","663-8204","西宮市高松町4-8 プレラにしのみや4階","0798-68-1021","0798-68-1023","平日 9:00～17:00","西宮市とハローワークの窓口です。働きたい女性を中心に、予約優先で相談を受けます（相談は9:30～16:00）。","w","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",["しごとサポートウェーブにしきたのチラシ","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/002802387.pdf"]],["ワークサポート宝塚","665-0845","宝塚市栄町2-1-2 ソリオ2 7階","0797-81-4400","0797-81-4402","平日 9:00～17:00","宝塚市とハローワーク西宮の窓口です。求人の閲覧、仕事の相談、紹介状の発行ができます。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",["ワークサポート宝塚のチラシ","https://www.city.takarazuka.hyogo.jp/_res/projects/default_project/_page_/001/001/076/20260325.pdf"]],["川西しごと・サポートセンター","666-0015","川西市小花1-8-1-206 パレットかわにし2階","072-757-6380","072-758-9456","平日 9:00～17:00","川西市とハローワーク伊丹の窓口です。求人の検索、仕事の相談と紹介ができます。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワークプラザ三宮","651-0088","神戸市中央区小野柄通7-1-1 日本生命三宮駅前ビル1階","078-231-8609","078-231-8610","平日 10:00～18:30／第2・4土曜 10:00～17:00","仕事の相談と紹介の窓口です。雇用保険と職業訓練の手続きはできません。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["三宮わかものハローワーク","651-0088","神戸市中央区小野柄通7-1-1 日本生命三宮駅前ビル1階","078-231-8606","","平日 10:00～18:30／第2・4土曜 10:00～17:00","若い人のための仕事の相談窓口です。","y","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["マザーズハローワーク三宮","651-0088","神戸市中央区小野柄通7-1-1 日本生命三宮駅前ビル1階","078-231-8603","078-231-8610","平日 10:00～18:30／第2・4土曜 10:00～17:00","子育てなどと両立できる仕事の相談窓口です。","w","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["神戸新卒応援ハローワーク","650-0044","神戸市中央区東川崎町1-1-3 神戸クリスタルタワー12階","078-361-1151","","平日 10:00～18:00","大学などを卒業する予定の人の窓口です。","y","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["女性就業相談室","650-0044","神戸市中央区東川崎町1-1-3 神戸クリスタルタワー7階 県立男女共同参画センター内","078-360-8260","","平日 9:00～17:00","働きたい女性の相談窓口です。","w","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["ハローワークステーション姫路","670-0927","姫路市駅前町265 姫路KTビル3階","079-285-1186","","平日 10:00～18:00","仕事の相談と紹介の窓口です。マザーズコーナーもあります。","gw","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["三木市ふるさとハローワーク","673-0433","三木市福井1933-12 サンライフ三木1階","0794-86-8609","0794-86-8616","火～土曜 9:00～17:00","仕事の相談と紹介の窓口です。雇用保険と職業訓練の手続きはできません。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["加西市ふるさとハローワーク","675-2312","加西市北条町北条28-1 アスティアかさい4階","0790-42-7600","0790-42-7601","平日 9:00～17:00","仕事の相談と紹介の窓口です。雇用保険と職業訓練の手続きはできません。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["丹（まごころ）ワークサポートたんば","669-4192","丹波市春日町黒井811 丹波市役所春日庁舎1階","0795-74-3660","0795-74-3662","平日 9:00～16:30","丹波市とハローワークの窓口です。","g","兵庫労働局「ハローワークの所在地一覧・管轄」（2026年12月26日確認）","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/info_hellowork.html",""],["尼崎市 しごと支援課（就労相談・無料職業紹介）","660-0876","尼崎市竹谷町2丁目183 出屋敷リベル3階","06-6430-7635","06-6430-7638","平日 9:00～17:00","就職や転職の相談、履歴書や面接の準備、市の無料職業紹介。市外の人も相談できます。電話で予約してください。","c","尼崎市「無料職業紹介窓口（求職者向け）」（2026年6月30日更新）","https://www.city.amagasaki.hyogo.jp/kurashi/hataraku/job/1041652/1019655.html",["就労相談窓口のチラシ","https://www.city.amagasaki.hyogo.jp/_res/projects/default_project/_page_/001/019/655/syurousoudan.202612121212.pdf"]],["しごと・くらしサポートセンター尼崎北","661-0012","尼崎市南塚口町2丁目1-1 塚口さんさんタウン1番館5階","06-4950-0584","06-6428-5109","平日 9:00～17:00","仕事が見つからない、生活が苦しいなどの相談窓口です。JR神戸線より北に住む人はこちら。","cl","尼崎市「しごと・くらしサポートセンター尼崎」（2026年12月確認）","https://www.city.amagasaki.hyogo.jp/kurashi/seikatusien/1001977/1004321.html",["しごと・くらしサポートセンター尼崎のチラシ","https://www.city.amagasaki.hyogo.jp/_res/projects/default_project/_page_/001/004/321/kurasapotirasi2025.pdf"]],["しごと・くらしサポートセンター尼崎南","660-0876","尼崎市竹谷町2丁目183 出屋敷リベル5階","06-6415-6287","06-6430-6807","平日 9:00～17:00","仕事が見つからない、生活が苦しいなどの相談窓口です。JR神戸線より南に住む人はこちら。","cl","尼崎市「しごと・くらしサポートセンター尼崎」（2026年12月確認）","https://www.city.amagasaki.hyogo.jp/kurashi/seikatusien/1001977/1004321.html",["しごと・くらしサポートセンター尼崎のチラシ","https://www.city.amagasaki.hyogo.jp/_res/projects/default_project/_page_/001/004/321/kurasapotirasi2025.pdf"]],["伊丹市 くらし・相談サポートセンター","664-8503","伊丹市千僧1-1 伊丹市役所1階","072-780-4344","072-784-8006","平日 9:00～17:30","仕事さがしを就労支援員が1対1で手伝います。生活の困りごと、無料職業紹介も受け付けます。","cl","伊丹市「仕事やくらしについての相談窓口」（2026年12月確認）","https://www.city.itami.lg.jp/SOSIKI/KENKOFUKUSHI/JIRITU_SOUDAN/soudan/SEIKATSU_SEIDO.html",""],["Job Chance にしのみや（西宮市就業サポートセンター）","","西宮市松原町2-37 西宮市立勤労会館2階","0798-61-8201","","平日 9:00～17:30（12:00～13:00を除く。最終受付16:30）","市内に住む人、働く人、学ぶ人の就職を手伝い、仕事を紹介します。登録が必要で、予約優先です。","c","西宮市「Job Chance にしのみや」（2026年4月1日更新）","https://www.nishi.or.jp/smph/kurashi/rodo/shigoto/0994161202009300.html",["Job Chance にしのみやのチラシ","https://www.nishi.or.jp/kurashi/rodo/shigoto/0994161202009300.files/20260401JobChancevira-kyushokusha.pdf"]],["福祉のお仕事相談窓口（西宮市内）","662-0913","西宮市染殿町8-17 西宮市総合福祉センター2階","078-271-3881","","毎週火曜 13:00～17:00（祝日を除く）","兵庫県福祉人材センターが西宮市内に開く、福祉・介護の仕事の相談窓口です。電話は福祉人材センター（神戸）につながります。","ck","西宮市「福祉・介護の仕事を探している方へ」（2026年10月19日更新）","https://www.nishi.or.jp/kurashi/rodo/shigoto/fukushijinzai.html",["福祉のお仕事相談窓口のチラシ（2026年度の日程）","https://hyogo-fukushijob.com/cms2/wp-content/uploads/2026/03/sougouhukushi_nishinomiya.pdf"]],["西宮若者サポートステーション","","西宮市松原町2-37 西宮市立勤労会館1階","0798-31-5951","","平日と第2土曜 9:30～18:00","15～49歳で仕事についていない人と、その保護者の相談窓口です。","cy","西宮市「西宮若者サポートステーション」（2026年1月5日更新）","https://www.nishi.or.jp/kurashi/rodo/shigoto/wakamono-jiritsu.html",""],["はたらく応援センター（宝塚市）","","宝塚市栄町2-1-1 ソリオ1 3階","0797-87-4351","0797-85-7799","","宝塚市に住む人の、働くことの相談と準備の窓口です。ブランクがある人も相談できます。","cl","宝塚市「働く相談窓口」（2025年9月18日更新）","https://www.city.takarazuka.hyogo.jp/kenkofukushi/seikatsushien/1051441/1038804.html",""],["若者しごと相談（ワークサポート宝塚）","665-0845","宝塚市栄町2-1-2 ソリオ2 7階","0797-81-4403","0797-81-4402","平日 10:00～16:00（予約制）","若い人と、再就職を目指す女性の個別相談です。応募書類の添削や模擬面接もあります。年齢の目安は、市は40歳未満、ハローワークは49歳までと案内しています。","cyw","宝塚市「働く相談窓口」（2025年9月18日更新）","https://www.city.takarazuka.hyogo.jp/kenkofukushi/seikatsushien/1051441/1038804.html",["若者しごと相談のチラシ","https://www.city.takarazuka.hyogo.jp/_res/projects/default_project/_page_/001/001/076/wakahiroba.pdf"]],["宝塚地域若者サポートステーション","","宝塚市栄町2-1-1 ソリオ1 3階","0797-69-6305","0797-69-6315","","15～49歳で働くことに悩む人と、その保護者の相談窓口です。予約と登録が必要です。伊丹市役所での相談もあります。","cy","宝塚市「働く相談窓口」（2025年9月18日更新）","https://www.city.takarazuka.hyogo.jp/kenkofukushi/seikatsushien/1051441/1038804.html",""],["宝塚市 せいかつ応援センター","665-8665","宝塚市東洋町1-1 宝塚市役所1階","0797-77-1822","","平日 9:00～17:00","仕事やお金など、生活の困りごとの相談窓口です。","cl","宝塚市「生活困窮者自立支援事業」（2026年12月確認）","https://www.city.takarazuka.hyogo.jp/1060682/1060706/seikatsushien/1051449/index.html",["せいかつ応援センターのチラシ","https://www.city.takarazuka.hyogo.jp/_res/projects/default_project/_page_/001/051/449/seikatsu4.pdf"]],["若者キャリアサポート川西","666-0015","川西市小花1-8-1 パレットかわにし2階","070-5652-7299","","予約の電話：平日 10:00～12:00、13:00～16:00","おおむね40歳までの人の就職相談です。応募書類の添削や面接の準備もできます。予約優先です。","cy","川西市「若者キャリアサポート川西」（2026年12月確認）","https://www.city.kawanishi.hyogo.jp/kurashi/shouhi_soudan/1011647/1010033/1016195.html",["若者キャリアサポート川西のチラシ","https://www.city.kawanishi.hyogo.jp/_res/projects/default_project/_page_/001/016/195/chirashi_20250612.pdf"]],["芦屋市 総合相談窓口","","芦屋市呉川町14-9 芦屋市保健福祉センター内","0797-31-0681","0797-32-7529","平日 9:00～17:00","「働きたくても働けない」など、生活全体の困りごとの相談窓口です。","cl","芦屋市「相談窓口一覧」（2026年7月）","https://www.city.ashiya.lg.jp/kenkou/documents/soudanmadoguti2026.pdf",["芦屋市の相談窓口一覧（2026年7月）","https://www.city.ashiya.lg.jp/kenkou/documents/soudanmadoguti2026.pdf"]],["女性のためのステップ相談（芦屋市男女共同参画センター）","","芦屋市精道町8-20","0797-38-2022","","相談は平日 9:00～17:00（土曜は要相談）","女性の再就職や起業の相談に、キャリアカウンセラーが応じます。申し込みが必要です。オンラインでも相談できます。","cw","芦屋市「女性活躍推進」（2026年12月確認）","https://www.city.ashiya.lg.jp/danjo/jyoseikatuyaku.html",["女性のためのステップ相談のチラシ","https://www.city.ashiya.lg.jp/danjo/documents/r8sutepusoudantirasi.pdf"]]],"z":[["阪神","尼崎市",3,[21,43,44,45,30],[]],["阪神","西宮市",4,[22,48,47,31,49],[]],["阪神","芦屋市",4,[22,55,56,31,49],[]],["阪神","伊丹市",7,[23,46,52],[]],["阪神","宝塚市",4,[22,32,50,51,52,53],[]],["阪神","川西市",7,[23,33,54],[]],["阪神","三田市",1,[],[]],["阪神","猪名川町",7,[23],[]],["神戸","神戸市東灘区",2,[25,34,35,36,37,38],[]],["神戸","神戸市灘区",2,[25,34,35,36,37,38],[]],["神戸","神戸市中央区",0,[24,34,35,36,37,38],[[["旭通","吾妻通","生田町","磯上通","磯辺通","小野柄通","小野浜町","籠池通","上筒井通","神若通","北本町通","国香通","雲井通","熊内町","熊内橋通","御幸通","琴ノ緒町","坂口通","東雲通","神仙寺通","大日通","筒井町","中尾町","中島通","二宮町","布引町","野崎通","旗塚通","八幡通","浜辺通","日暮通","葺合町","真砂通","南本町通","宮本通","八雲通","若菜通","脇浜海岸通","脇浜町","割塚通"],2,[25]]]],["神戸","神戸市兵庫区",0,[24,34,35,36,37,38],[]],["神戸","神戸市北区",0,[24,34,35,36,37,38],[[["有野台","有野町","有野中町","唐櫃六甲台","有馬町","淡河町","大沢町","鹿の子台北町","鹿の子台南町","唐櫃台","京地","道場町","長尾町","西山","八多町","東有野台","東大池","藤原台北町","藤原台中町","藤原台南町","赤松台","上津台","菖蒲が丘"],1,[]]]],["神戸","神戸市長田区",0,[24,34,35,36,37,38],[]],["神戸","神戸市須磨区",0,[24,34,35,36,37,38],[]],["神戸","神戸市垂水区",0,[24,34,35,36,37,38],[]],["神戸","神戸市西区",17,[34,35,36,37,38],[[["曙町","天が岡","伊川谷町有瀬","伊川谷町上脇","伊川谷町潤和","伊川谷町長坂","伊川谷町別府","池上","今寺","岩岡町","枝吉","王塚台","大沢","大津和","上新地","北別府","小山","白水","玉津町","天王山","中野","長畑町","福吉台","二ツ屋","丸塚","水谷","南別府","宮下","持子","森友","竜が岡","和井取"],8,[28]]]],["東播磨・北播磨","明石市",8,[28],[]],["東播磨・北播磨","加古川市",6,[27],[]],["東播磨・北播磨","高砂市",6,[27],[]],["東播磨・北播磨","稲美町",6,[27],[]],["東播磨・北播磨","播磨町",6,[27],[]],["東播磨・北播磨","三木市",17,[40],[]],["東播磨・北播磨","加西市",13,[41],[]],["東播磨・北播磨","西脇市",13,[],[]],["東播磨・北播磨","小野市",13,[],[]],["東播磨・北播磨","加東市",13,[],[]],["東播磨・北播磨","多可町",13,[],[]],["中播磨・西播磨","姫路市",5,[26,39],[[["安富町"],18,[]]]],["中播磨・西播磨","神河町",5,[26,39],[]],["中播磨・西播磨","市川町",5,[26,39],[]],["中播磨・西播磨","福崎町",5,[26,39],[]],["中播磨・西播磨","太子町",5,[26,39],[]],["中播磨・西播磨","たつの市",18,[],[]],["中播磨・西播磨","宍粟市",18,[],[]],["中播磨・西播磨","佐用町",18,[],[]],["中播磨・西播磨","相生市",19,[],[]],["中播磨・西播磨","上郡町",19,[],[]],["中播磨・西播磨","赤穂市",20,[],[[["西有年","東有年","有年横尾","有年楢原","有年原","有年牟礼"],19,[]]]],["但馬","豊岡市",9,[],[]],["但馬","養父市",11,[],[]],["但馬","朝来市",12,[],[]],["但馬","香美町",10,[],[]],["但馬","新温泉町",10,[],[]],["丹波・淡路","丹波市",15,[42],[]],["丹波・淡路","丹波篠山市",16,[],[]],["丹波・淡路","洲本市",14,[],[]],["丹波・淡路","淡路市",14,[],[]],["丹波・淡路","南あわじ市",14,[],[]]],"e":[["2027-01-06","","13:30～15:30","有料老人ホーム イリーゼ神戸北須磨 会社説明会＆個別相談会","k","神戸","ハローワーク神戸 2階","神戸市中央区相生町1-3-1","看護職（看護師・准看護師）と、初任者研修以上の資格がある介護職","予約不要","ハローワーク神戸 人材支援総合コーナー","078-362-4602","ハローワーク神戸「イベント情報一覧」","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/newpage_03566.html",["この催しのチラシ","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/002925268.pdf"]],["2027-01-08","","13:30～16:30","福祉のお仕事巡回相談（兵庫県福祉人材センター）","k","阪神","ハローワーク尼崎","尼崎市西大物町12-41 アマゴッタ2階","福祉の仕事を考えている人","予約制（1日4組）","ハローワーク尼崎","06-7664-8607","ハローワーク尼崎「1月カレンダー」","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/002926344.pdf",["この催しのチラシ","https://hyogo-fukushijob.com/cms2/wp-content/uploads/2026/03/hellowork_amagasaki.pdf"]],["2027-01-12","","13:30～15:30","介護老人保健施設 ヴィラ光陽 事業所説明＆個別相談会","k","神戸","ハローワーク神戸 2階","神戸市中央区相生町1-3-1","介護職・看護職に興味のある人","予約不要（先着順）","ハローワーク神戸 人材支援総合コーナー","078-362-4602","ハローワーク神戸「イベント情報一覧」","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/newpage_03566.html",["この催しのチラシ","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/002925276.pdf"]],["2027-01-12","","13:00～15:30（12:50集合）","兵庫県社会福祉事業団 総合リハビリテーションセンター 見学会","k","神戸","総合リハビリテーションセンター（現地集合）","神戸市西区曙町1070","障害者支援施設などの仕事に興味のある人","予約制","ハローワーク明石 人材支援総合コーナー","078-912-2305","ハローワーク明石のチラシ","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/002930310.pdf",["この催しのチラシ","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/002930310.pdf"]],["2027-01-13","","10:15～11:15","キャリアチェンジセミナー 福祉編","k","阪神","ハローワーク尼崎","尼崎市西大物町12-41 アマゴッタ2階","福祉の仕事に興味がある人","予約制","ハローワーク尼崎 職業相談部門","06-7664-8607","ハローワーク尼崎「1月カレンダー」","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/002926344.pdf",["1月のイベントカレンダー","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/002926344.pdf"]],["2027-01-13","","13:30～","子どもと関わるお仕事ガイダンス 会社説明会＆個別相談会","h","神戸","ハローワーク神戸 5階大会議室","神戸市中央区相生町1-3-1","保育士、児童指導員などに興味のある人。資格や経験がない人も相談できます","予約制（25名）","ハローワーク神戸 人材支援総合コーナー","078-362-4602","ハローワーク神戸のチラシ","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/002931654.pdf",["この催しのチラシ","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/002931654.pdf"]],["2027-01-18","2027-01-29","午前 10:00～11:30、日によって午後 14:00～15:30","警備Weeks 説明会＆面接会","g","阪神","ハローワーク尼崎","尼崎市西大物町12-41 アマゴッタ2階","警備の仕事に興味がある人（日替わりで9社）","予約不要","ハローワーク尼崎 人材支援総合コーナー","06-7664-8607","ハローワーク尼崎「イベント情報」","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/newpage_00547.html",["この催しのチラシ","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/002941007.pdf"]],["2027-01-19","","13:30～14:30","介護施設見学会（介護老人保健施設はくほう）","k","阪神","介護老人保健施設はくほう（現地集合）","尼崎市若王寺3丁目13-20","介護の仕事に興味のある人。ハローワークの求職登録が必要です","予約制（10名程度）","ハローワーク尼崎 人材支援総合コーナー","06-7664-8607","ハローワーク尼崎「イベント情報」","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/newpage_00547.html",["この催しのチラシ","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/002939919.pdf"]],["2027-01-20","","13:30～16:30","路線バス運転者 就職相談フェア","g","阪神","ハローワーク西宮 3階大会議室","西宮市池田町13-3","バスの運転者に興味がある人（年齢の条件あり）","予約制（各社6名程度）","ハローワーク西宮 職業相談部門（音声案内のあと「41#」）","0798-22-8600","ハローワーク西宮「イベント情報」","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/newpage_00388.html",["この催しのチラシ","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/002918929.pdf"]],["2027-01-25","","14:00～15:30","看護補助者お仕事セミナー","k","阪神","ハローワーク西宮 3階大会議室","西宮市池田町13-3","看護補助の仕事に興味のある人","予約制（25名・先着順）","ハローワーク西宮 人材支援総合コーナー（音声案内のあと「41#」）","0798-22-8600","ハローワーク西宮「イベント情報」","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/newpage_00388.html",["この催しのチラシ","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/002937633.pdf"]],["2027-01-26","","13:30～16:30（1人30分）","福祉のお仕事巡回相談（兵庫県福祉人材センター）","k","阪神","ハローワーク西宮","西宮市池田町13-3","福祉の仕事を考えている人","予約制","ハローワーク西宮（音声案内のあと「41#」）","0798-22-8600","ハローワーク西宮「イベント情報」","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/newpage_00388.html",["この催しのチラシ","https://hyogo-fukushijob.com/cms2/wp-content/uploads/2026/03/hellowork_nishinomiya.pdf"]],["2027-01-28","","10:00～11:00","保育園見学会（おさなご保育園）","h","阪神","おさなご保育園（現地集合）","尼崎市塚口本町1-21-10","保育士・看護師の資格がある人","予約制（5名程度）","ハローワーク尼崎 人材支援総合コーナー","06-7664-8607","ハローワーク尼崎「イベント情報」","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/newpage_00547.html",["この催しのチラシ","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/002940187.pdf"]],["2027-01-28","","13:00～16:00","障害学生のための就職面接会","sd","神戸","ハローワーク神戸 5階大会議室","神戸市中央区相生町1-3-1","障害のある学生と、大学などを卒業して3年以内の人（手帳か診断書が必要）","予約制（1月6日から最寄りのハローワークで受付）","兵庫労働局 職業対策課","078-367-0810","兵庫労働局「障害学生のための就職面接会」","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/newpage_05189.html",["この催しのチラシ","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/002939874.pdf"]],["2027-02-16","2027-02-17","16日 13:30～16:30／17日 9:30～12:30、13:30～16:30","こうべ・あかし地域 障害者就職面接会","d","神戸","シマブンホール（BBプラザ4階）","神戸市灘区岩屋中町4-2-7","ハローワークで障害者登録をしている人","予約制（1月26日～2月8日にハローワークで受付）","ハローワーク神戸","078-362-4571","兵庫労働局「こうべ・あかし地域障害者就職面接会」","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/newpage_05187.html",["この催しのチラシ","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/002932536.pdf"]],["2027-02-17","","12:30～16:00","ひょうご企業発見フェア","s","神戸","スペースアルファ三宮（センタープラザ6階）とオンライン","神戸市中央区三宮町1-9-1","2028年3月以降に卒業する学生（2027年3月に卒業する人も可）","予約制（会場は先着70名）","兵庫県 労政福祉課","078-362-3357","兵庫県「合同就職説明会・面接会一覧」（2026年12月24日更新）","https://web.pref.hyogo.lg.jp/sr04/mensetsukai-ichiran.html",["この催しのチラシ","https://web.pref.hyogo.lg.jp/sr04/documents/20261224111112.pdf"]],["2027-03-05","","13:00～16:30","兵庫県合同企業説明会","s","神戸","神戸駅前研修センター3階","神戸市中央区中町通2-3-1","学生と、卒業して3年以内の人","予約不要","兵庫県 労政福祉課","078-362-3357","兵庫県「合同就職説明会・面接会一覧」（2026年12月24日更新）","https://web.pref.hyogo.lg.jp/sr04/mensetsukai-ichiran.html",["この催しのチラシ","https://web.pref.hyogo.lg.jp/sr04/documents/20261217154921.pdf"]],["2027-03-14","","13:00～16:30（入場は16:00まで）","福祉の就職総合フェア in HYOGO","k","神戸","神戸国際展示場 2号館","神戸市中央区港島中町6-11-1","福祉の仕事に関心がある人はだれでも。資格や経験は問いません。無料","公式ページで確認","兵庫県福祉人材センター","078-271-3881","兵庫県福祉人材センター「福祉の就職総合フェア」","https://hyogo-fukushijob.com/events/event/576/",["この催しのチラシ","https://hyogo-fukushijob.com/cms2/wp-content/uploads/2026/01/d3ffb2dc6790e40ffaf0182d7a4e925a.pdf"]],["2027-03-19","","13:00～16:00（セミナーは12:20から）","2027合同企業説明会 就職フェアINたじま","s","但馬","アイティ7階「ほっとステージ」","豊岡市大手町4-5","2027年・2028年に卒業する学生、1・2回生、保護者、おおむね3年以内の既卒の人、若い人","予約不要（オンラインは3月17日までに予約）","ハローワーク豊岡","0796-23-3101","兵庫労働局「就職フェアINたじま」","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/newpage_05182.html",["この催しのチラシ","https://jsite.mhlw.go.jp/hyogo-roudoukyoku/content/contents/001853762.pdf"]]]};
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+KIT.style();ROOT.classList.add('kitr');
+const fv=KIT.favs('sds-fav'),oid=i=>'o:'+D.o[i][0],eid=e=>'e:'+e[0]+e[3];
 const RG=[...new Set(D.z.map(z=>z[0]))];
 const TG=[['','すべて'],['k','介護・福祉の仕事'],['y','若い人'],['w','女性・子育て中'],['l','生活の困りごとも']];
 const ET=[['','すべて'],['k','介護・福祉'],['h','保育'],['g','いろいろな仕事'],['s','学生・若い人'],['d','障害のある人']];
@@ -2308,8 +2522,8 @@ ROOT.innerHTML=`<style>#sds{color-scheme:light;--bg:#fff;--ink:#333;--sub:#666;-
 #sds .top p{margin:0;color:#fdf6e6;max-width:44em}
 #sds h2{color:var(--ink);font-size:21px;margin:28px 0 10px;line-height:1.35}
 #sds .find{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:-18px;box-shadow:0 8px 24px rgba(90,74,31,.10)}
-#sds label{font-weight:700;display:block}
-#sds input{width:100%;font:inherit;font-size:18px;min-height:54px;border:2px solid #b9a06a;border-radius:12px;padding:8px 14px;margin-top:6px;background:#fff;color:var(--ink)}
+#sds label[for]{font-weight:700;display:block}
+#sds input[type=text]{width:100%;font:inherit;font-size:18px;min-height:54px;border:2px solid #b9a06a;border-radius:12px;padding:8px 14px;margin-top:6px;background:#fff;color:var(--ink)}
 #sds .hint{font-size:14px;color:var(--sub);margin:6px 0 0}
 #sds .or{display:flex;align-items:center;gap:12px;color:var(--sub);font-size:15px;margin:18px 0 10px}#sds .or::before,#sds .or::after{content:"";flex:1;border-top:1px solid var(--line)}
 #sds .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -2344,6 +2558,9 @@ ROOT.innerHTML=`<style>#sds{color-scheme:light;--bg:#fff;--ink:#333;--sub:#666;-
 @media(max-width:820px){#sds .card .in{grid-template-columns:minmax(0,1fr)}#sds .qrs{justify-content:center;gap:8px}#sds .qrs figure{width:min(104px,31%)}#sds .qrs img{width:100%;height:auto;aspect-ratio:1}}
 
 #sds .day{font-size:20px;line-height:1.4}#sds .day small{display:inline-block;font-size:14px;background:#fff;color:var(--band);border-radius:6px;padding:1px 10px;margin-right:10px;vertical-align:2px}#sds .nb{white-space:nowrap}
+#sds .ck{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;cursor:pointer;margin-top:12px}#sds .ck input,#sds .kit-print input{width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--coral);flex:none}
+#sds .kit-print{margin:18px 0 0}#sds .kit-print h2{margin:0;font-size:17px;color:#5a4a1f}#sds .kit-print label{font-weight:400}#sds .kit-print .kit-go{background:var(--coral);color:#fff}#sds .kit-print .kit-dl{border-color:var(--coral);color:var(--coral)}
+#sds .fav{color:var(--coral);border-color:var(--coral);min-height:46px;border-width:2px;font-size:15px}#sds .fav[aria-pressed=true]{background:var(--coral);color:#fff}#sds .mb{display:flex;flex-wrap:wrap;gap:10px}#sds .fav .w{max-width:none;margin:0;padding:0}#sds :is(.fav,.kit-go,.kit-dl){font-weight:700}
 </style>
 <div class="top"><div class="w"><h1>仕事の相談窓口・就職フェアをさがす</h1><p>ハローワーク、兵庫県福祉人材センター、市の相談窓口と、これから開かれる就職フェアや面接会をさがせます。</p></div></div>
 <div class="w"><div class="find">
@@ -2354,13 +2571,16 @@ ROOT.innerHTML=`<style>#sds{color-scheme:light;--bg:#fff;--ink:#333;--sub:#666;-
 <div class="step"><b>地域</b><div class="chips" id="sr"></div></div>
 <div class="step" id="sc2" hidden><b>市町</b><div class="chips" id="sc"></div></div></div>
 <div id="se" hidden><div class="step"><b>種類</b><div class="chips" id="st"></div></div><div class="step"><b>地域</b><div class="chips" id="sg"></div></div></div>
+<label class="ck"><input type="checkbox" id="sfav"> お気に入り ♥ だけ表示（<span id="sfn">0</span>件）</label>
 </div>
+${KIT.printPanel(4)}
 <div id="sres" aria-live="polite"></div>
 <h2>ご利用の前に</h2>
 <ul class="note"><li>受付の時間や催しの日時は変わることがあります。出かける前に、必ず電話か公式ページで確かめてください。</li>
 <li>各市の窓口は、いまは尼崎市・伊丹市・西宮市・川西市・宝塚市・芦屋市だけをのせています。ほかの市町は、ハローワークと兵庫県福祉人材センターなどを表示します。</li>
 <li>就職フェア・面接会は、公的機関が案内しているもののうち、公式ページで確かめたものだけをのせています。すべての催しではありません。終わった催しは自動で消えます。</li>
 <li>チラシは、公的機関が公開しているPDFをそのまま開きます。差しかえや掲載の終わりで、開けなくなることがあります。</li>
+<li>お気に入りは、この端末のブラウザにだけ保存します。送信はしません。ブラウザの閲覧データを消すと、お気に入りも消えます。</li>
 <li>この検索の情報は、AIを使って公開されている資料から集めて整理しています。資料を確かめた日：相談窓口は${D.at}、就職フェア・面接会は${D.ea}</li></ul></div>`;
 const $=s=>ROOT.querySelector(s);
 const qr=u=>{try{const q=qrcode(0,'M');q.addData(unescape(encodeURIComponent(u)));q.make();return q.createDataURL(6,2)}catch(e){return ''}};
@@ -2369,29 +2589,38 @@ const tl=t=>'tel:'+t.replace(/-/g,'');
 const nz=s=>String(s).normalize('NFKC').replace(/\s/g,'').replace(/[ヶヵケ]/g,'が').replace(/ガ/g,'が').replace(/二(?=ツ)/g,'ニ');
 const btns=(l,cur)=>l.map(([v,t])=>`<button type="button" class="chip" data-v="${esc(v)}" aria-pressed="${String(v)===String(cur)}">${esc(t)}</button>`).join('');
 // 電話・地図・QR・元データの部分は、窓口と催しで同じ
-const parts=(name,tel,map,sn,url,fl)=>({
+const parts=(name,tel,map,sn,url,fl,id)=>({
  fl:fl?`<div class="fl"><p><b>チラシ：${esc(fl[0])}</b></p><p><a class="btn" href="${esc(fl[1])}" target="_blank" rel="noopener" aria-label="${esc(fl[0])}をPDFで開く">チラシを見る・保存する（PDF）</a></p><p class="hint">開いた画面の保存ボタン（スマホは共有ボタン）で保存できます。</p></div>`:'',
  tel:`<a class="tel" href="${tl(tel)}" aria-label="${esc(name)}に電話をかける ${esc(tel)}"><span class="call">押すと電話をかけます</span>${esc(tel)}</a>`,
- btn:map?`<p class="mb"><a class="btn" href="${esc(map)}" target="_blank" rel="noopener">地図をひらく</a></p>`:'',
+ btn:`<p class="mb">${map?`<a class="btn" href="${esc(map)}" target="_blank" rel="noopener">地図をひらく</a>`:''}${KIT.favBtn(id,fv.has(id))}</p>`,
  qrs:`<div class="qrs">${map?`<figure><img src="${qr(map)}" alt="地図のQRコード">地図</figure>`:''}<figure><img src="${qr(tl(tel))}" alt="電話をかけるQRコード">電話をかける</figure><figure><img src="${qr(url)}" alt="元データのページのQRコード">元データ</figure></div>`,
  urls:`<div class="urls"><p><b>元データ：${esc(sn)}</b><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></p>${map?`<p><b>地図のURL</b><a href="${esc(map)}" target="_blank" rel="noopener">${esc(decodeURIComponent(map))}</a></p>`:''}</div>`});
-function office(i,main){const [n,z,a,t,f,h,d,g,sn,u,fl]=D.o[i],p=parts(n,t,gm(a.split(' ')[0]),sn,u,fl);
+function office(i,main){const [n,z,a,t,f,h,d,g,sn,u,fl]=D.o[i],p=parts(n,t,gm(a.split(' ')[0]),sn,u,fl,oid(i));
   return `<article class="card">${main?`<div class="cond">${esc(main)}</div>`:''}<div class="in"><div><h3>${esc(n)}</h3><p class="desc">${esc(d)}</p>${p.tel}<dl><dt>場所</dt><dd>${z?'〒'+esc(z)+' ':''}兵庫県${esc(a)}</dd><dt>受付</dt><dd>${h?esc(h)+(/祝日/.test(h)?'':'（祝日・年末年始は休み）'):'電話で確認してください'}</dd>${f?`<dt>FAX</dt><dd>${esc(f)}</dd>`:''}</dl>${p.btn}</div>${p.qrs}${p.fl}${p.urls}</div></article>`}
 const wd=s=>{const [y,m,d]=s.split('-').map(Number);return `${y}年${m}月${d}日（${'日月火水木金土'[new Date(y,m-1,d).getDay()]}）`};
-function event(e){const [s,x,tm,n,k,r,v,a,who,rsv,by,t,sn,u,fl]=e,nb=t=>`<span class="nb">${t}</span>`,dy=nb(wd(s)+(x?'～':''))+(x?nb(x.slice(0,4)===s.slice(0,4)?wd(x).replace(/^\d+年/,''):wd(x)):''),p=parts(by,t,a?gm(a.split(' ')[0]):'',sn,u,fl);
+const nb=t=>`<span class="nb">${t}</span>`;
+const days=(s,x)=>nb(wd(s)+(x?'～':''))+(x?nb(x.slice(0,4)===s.slice(0,4)?wd(x).replace(/^\d+年/,''):wd(x)):'');
+const NOFAV='まだありません。「♡ お気に入り」を押したものが、ここに出ます。';
+function event(e){const [s,x,tm,n,k,r,v,a,who,rsv,by,t,sn,u,fl]=e,dy=days(s,x),p=parts(by,t,a?gm(a.split(' ')[0]):'',sn,u,fl,eid(e));
   return `<article class="card"><div class="cond day"><small>開催日</small>${dy}</div><div class="in"><div><h3>${esc(n)}</h3><p class="tags">${[...k].map(c=>`<span>${EN[c]}</span>`).join('')}<span>${esc(r)}</span></p><dl><dt>開催日</dt><dd><b>${dy}</b></dd><dt>時間</dt><dd>${esc(tm)}</dd><dt>会場</dt><dd>${esc(v)}${a?'<br>兵庫県'+esc(a):''}</dd><dt>対象</dt><dd>${esc(who)}</dd><dt>予約</dt><dd>${esc(rsv)}</dd><dt>問合せ</dt><dd>${esc(by)}</dd></dl>${p.tel}${p.btn}</div>${p.qrs}${p.fl}${p.urls}</div></article>`}
-const S={m:'o',r:'',c:-1,t:'',k:'',g:'',sp:-1};
+const S={m:'o',r:'',c:-1,t:'',k:'',g:'',sp:-1,f:false};
+let cur=[];
 const today=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const live=D.e.filter(e=>(e[1]||e[0])>=today).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
-function draw(){
+const favL=()=>S.m==='e'?live.filter(e=>fv.has(eid(e))):D.o.map((o,i)=>i).filter(i=>fv.has(oid(i)));
+function counts(){const n=favL().length;$('#sfn').textContent=n;KIT.panelCounts(ROOT,{all:S.m==='e'?live.length:D.o.length,fav:n,shown:cur.length})}
+function draw(){paint();$('#sres')[S.m==='e'?'before':'after']($('.kit-print'));$('#sfav').checked=S.f;counts()}
+function paint(){
+  cur=[];
   ROOT.querySelectorAll('.mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===S.m)));
   $('#so').hidden=S.m!=='o';$('#se').hidden=S.m!=='e';
   $('#sr').innerHTML=btns(RG.map(r=>[r,r]),S.r);$('#sc2').hidden=!S.r;
   $('#sc').innerHTML=btns(D.z.map((z,i)=>[i,z]).filter(([i,z])=>z[0]===S.r).map(([i,z])=>[i,z[1]]),S.c);
   $('#st').innerHTML=btns(ET.filter(([k])=>!k||live.some(e=>e[4].includes(k))),S.k);
   $('#sg').innerHTML=btns([['','すべて'],...[...new Set(live.map(e=>e[5]))].map(r=>[r,r])],S.g);
-  if(S.m==='e'){const l=live.filter(e=>(!S.k||e[4].includes(S.k))&&(!S.g||e[5]===S.g));
-    $('#sres').innerHTML=`<h2>これから開かれる催し ${l.length}件</h2>${l.length?l.map(event).join(''):'<p class="msg am">当てはまる催しは、いまはありません。</p>'}`;return}
+  if(S.m==='e'){const l=live.filter(e=>(!S.k||e[4].includes(S.k))&&(!S.g||e[5]===S.g)&&(!S.f||fv.has(eid(e))));cur=l;
+    $('#sres').innerHTML=`<h2>${S.f?'お気に入りの催し':'これから開かれる催し'} ${l.length}件</h2>${l.length?l.map(event).join(''):`<p class="msg am">${S.f?NOFAV:'当てはまる催しは、いまはありません。'}</p>`}`;return}
+  if(S.f){cur=favL();$('#sres').innerHTML=`<h2>お気に入りの相談窓口 ${cur.length}件</h2>${cur.length?cur.map(i=>office(i,'')).join(''):`<p class="msg am">${NOFAV}</p>`}`;return}
   if(S.c<0){$('#sres').innerHTML='';return}
   const z=D.z[S.c],sp=z[4][0];let hw=z[2],ex=z[3];
   const swap=()=>{hw=sp[1];ex=[...sp[2],...ex.filter(i=>!D.o[i][7].includes('gk'))]};
@@ -2400,16 +2629,27 @@ function draw(){
   const fu=D.o.findIndex(o=>o[0]==='兵庫県福祉人材センター'),rank=i=>i===hw?0:D.o[i][7].includes('k')?1:D.o[i][7].includes('c')?2:3;
   let l=[hw,...ex,fu].filter((i,n,a)=>a.indexOf(i)===n).sort((a,b)=>rank(a)-rank(b));
   const has=TG.filter(([k])=>!k||l.some(i=>D.o[i][7].includes(k)));if(!has.some(([k])=>k===S.t))S.t='';
-  const m=l.filter(i=>!S.t||D.o[i][7].includes(S.t));
+  const m=l.filter(i=>!S.t||D.o[i][7].includes(S.t));cur=m;
   $('#sres').innerHTML=`<h2>${esc(z[1])}の相談窓口</h2>${sp?`<div class="split"><p class="msg am">${esc(z[1])}は、町によって担当のハローワークが分かれます。</p><div class="chips" id="sx">${btns([[0,D.o[z[2]][0]+'の区域'],[1,D.o[sp[1]][0]+'の区域']],S.sp===1?1:0)}</div><details><summary>${esc(D.o[sp[1]][0])}の区域になる町</summary><p>${esc(sp[0].join('、'))}</p></details></div>`:''}<div class="step"><b>しぼりこむ</b><div class="chips" id="sf">${btns(has,S.t)}</div></div>${m.map(i=>office(i,i===hw?'担当のハローワーク':D.o[i][7].includes('k')?'介護・福祉の仕事の相談':'')).join('')}`;
 }
 const on=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v,box=e.currentTarget.id;fn(v);draw();$('#'+box+` [data-v="${CSS.escape(v)}"]`)?.focus({preventScroll:true})});
 ROOT.querySelector('.mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.m=b.dataset.m;draw()}});
-on('#sr',v=>{$('#sq').value='';Object.assign(S,{r:v,c:-1,t:'',sp:-1})});on('#sc',v=>{$('#sq').value='';Object.assign(S,{c:+v,t:'',sp:-1})});
+on('#sr',v=>{$('#sq').value='';Object.assign(S,{r:v,c:-1,t:'',sp:-1,f:false})});on('#sc',v=>{$('#sq').value='';Object.assign(S,{c:+v,t:'',sp:-1,f:false})});
 on('#st',v=>S.k=v);on('#sg',v=>S.g=v);
-$('#sres').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const box=b.parentElement.id,v=b.dataset.v;if(box==='sf')S.t=v;else if(box==='sx')S.sp=+v;else return;draw();$('#'+box+` [data-v="${CSS.escape(v)}"]`)?.focus({preventScroll:true})});
+$('#sfav').addEventListener('change',e=>{S.f=e.target.checked;draw()});
+$('#sres').addEventListener('click',e=>{const h=e.target.closest('[data-fav]');if(h){const on=fv.toggle(h.dataset.fav);KIT.setFav(h,on);if(S.f&&!on)draw();else counts();return}const b=e.target.closest('.chip');if(!b)return;const box=b.parentElement.id,v=b.dataset.v;if(box==='sf')S.t=v;else if(box==='sx')S.sp=+v;else return;draw();$('#'+box+` [data-v="${CSS.escape(v)}"]`)?.focus({preventScroll:true})});
+// ---------- 印刷・PDF（A4に4件） ----------
+const row=(t,v)=>v?`<div class="r"><b>${t}</b>${esc(v)}</div>`:'';
+const qrl=(a,t,u,fl)=>[...(a?[['地図',gm(a.split(' ')[0])]]:[]),['電話をかける',tl(t)],['元データ',u],...(fl?[['チラシ',fl[1]]]:[])];
+function cellO({i}){const [n,z,a,t,f,h,d,g,sn,u,fl]=D.o[i];
+  return `<div class="t">${esc(n)}</div><div class="hl">電話 ${esc(t)}</div>${row('場所',(z?'〒'+z+' ':'')+'兵庫県'+a)}${row('受付',h||'電話で確認してください')}${row('FAX',f)}${row('内容',d)}${KIT.cellQrs(qrl(a,t,u,fl),esc(sn)+'<br>'+esc(u))}`}
+function cellE(e){const [s,x,tm,n,k,r,v,a,who,rsv,by,t,sn,u,fl]=e;
+  return `<div class="tg">${[...k].map(c=>`<span>${EN[c]}</span>`).join('')}<span>${esc(r)}</span></div><div class="t">${esc(n)}</div><div class="hl">開催日 ${days(s,x)}</div>${row('時間',tm)}${row('会場',v+(a?'　兵庫県'+a:''))}${row('対象',who)}${row('予約',rsv)}${row('問合せ',by+'　'+t)}${KIT.cellQrs(qrl(a,t,u,fl),esc(sn)+'<br>'+esc(u))}`}
+ROOT.querySelectorAll('.kit-go,.kit-dl').forEach(b=>b.addEventListener('click',()=>{
+  const m=(ROOT.querySelector('[name^=kitpm]:checked')||{}).value||'shown',E=S.m==='e',t=E?'就職フェア・面接会':'仕事の相談窓口';
+  KIT.openPrint({dl:b.classList.contains('kit-dl'),items:m==='all'?(E?live:D.o.map((o,i)=>({i}))):(l=>E?l:l.map(i=>({i})))(m==='fav'?favL():cur),cell:E?cellE:cellO,per:4,label:t+'・'+{all:'すべて',fav:'お気に入りのみ',shown:'いま表示しているもの'}[m],title:t+'（兵庫県内）',file:E?'就職フェア・面接会':'仕事の相談窓口',note:'出かける前に電話か公式ページで確かめてください'})}));
 function typed(){
-  let q=nz($('#sq').value).replace(/^〒?\d{3}-?\d{4}/,'').replace(/^兵庫県/,'');S.t='';S.sp=-1;
+  let q=nz($('#sq').value).replace(/^〒?\d{3}-?\d{4}/,'').replace(/^兵庫県/,'');S.t='';S.sp=-1;S.f=false;
   if(!q){S.r='';S.c=-1;draw();return}
   let c=-1,rest='';
   // 長い名前から順に。「神戸市」を省いた区の名前、「市・町」を省いた名前でもよい

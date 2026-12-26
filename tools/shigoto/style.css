@@ -7,8 +7,8 @@
 #sds .top p{margin:0;color:#fdf6e6;max-width:44em}
 #sds h2{color:var(--ink);font-size:21px;margin:28px 0 10px;line-height:1.35}
 #sds .find{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:-18px;box-shadow:0 8px 24px rgba(90,74,31,.10)}
-#sds label{font-weight:700;display:block}
-#sds input{width:100%;font:inherit;font-size:18px;min-height:54px;border:2px solid #b9a06a;border-radius:12px;padding:8px 14px;margin-top:6px;background:#fff;color:var(--ink)}
+#sds label[for]{font-weight:700;display:block}
+#sds input[type=text]{width:100%;font:inherit;font-size:18px;min-height:54px;border:2px solid #b9a06a;border-radius:12px;padding:8px 14px;margin-top:6px;background:#fff;color:var(--ink)}
 #sds .hint{font-size:14px;color:var(--sub);margin:6px 0 0}
 #sds .or{display:flex;align-items:center;gap:12px;color:var(--sub);font-size:15px;margin:18px 0 10px}#sds .or::before,#sds .or::after{content:"";flex:1;border-top:1px solid var(--line)}
 #sds .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -43,3 +43,6 @@
 @media(max-width:820px){#sds .card .in{grid-template-columns:minmax(0,1fr)}#sds .qrs{justify-content:center;gap:8px}#sds .qrs figure{width:min(104px,31%)}#sds .qrs img{width:100%;height:auto;aspect-ratio:1}}
 
 #sds .day{font-size:20px;line-height:1.4}#sds .day small{display:inline-block;font-size:14px;background:#fff;color:var(--band);border-radius:6px;padding:1px 10px;margin-right:10px;vertical-align:2px}#sds .nb{white-space:nowrap}
+#sds .ck{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;cursor:pointer;margin-top:12px}#sds .ck input,#sds .kit-print input{width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--coral);flex:none}
+#sds .kit-print{margin:18px 0 0}#sds .kit-print h2{margin:0;font-size:17px;color:#5a4a1f}#sds .kit-print label{font-weight:400}#sds .kit-print .kit-go{background:var(--coral);color:#fff}#sds .kit-print .kit-dl{border-color:var(--coral);color:var(--coral)}
+#sds .fav{color:var(--coral);border-color:var(--coral);min-height:46px;border-width:2px;font-size:15px}#sds .fav[aria-pressed=true]{background:var(--coral);color:#fff}#sds .mb{display:flex;flex-wrap:wrap;gap:10px}#sds .fav .w{max-width:none;margin:0;padding:0}#sds :is(.fav,.kit-go,.kit-dl){font-weight:700}
