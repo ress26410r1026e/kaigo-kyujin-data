@@ -3,7 +3,8 @@
 使い方：
   python3 tools/plan.py today [YYYY-MM-DD]
   python3 tools/plan.py plan jobs.txt [YYYY-MM-DD]
-  python3 tools/plan.py match jobs.txt archive.txt candidates.json
+  python3 tools/plan.py match jobs.txt archive.txt candidates.json block.txt
+  python3 tools/plan.py blocked jobs.txt block.txt
 jobs.txt / archive.txt は管理画面のデータベースを書き出したもの（1行1件の JSON、または JSON 配列）。
 """
 import datetime, difflib, json, re, sys, unicodedata
@@ -75,10 +76,27 @@ def norm(s):
     return re.sub(r"株式会社|有限会社|合同会社|社会福祉法人|医療法人(社団|財団)?|一般社団法人|特定非営利活動法人|npo法人|[\s・／/（）()【】「」\-ー]", "", s)
 
 
-def match(rows, arcs, cands):
+def is_blocked(j, names):
+    """掲載停止リストの名前が、法人名か事業所名に含まれていれば、その名前を返す"""
+    for b in names:
+        k = norm(b)
+        if len(k) >= 2 and (k in norm(j.get("o")) or k in norm(j.get("n"))):
+            return b
+    return None
+
+
+def block_names(path):
+    return [r["data"].get("name", "") for r in load(path)]
+
+
+def match(rows, arcs, cands, names):
     pool = [("jobs", r) for r in rows] + [("archive", r) for r in arcs]
     out = []
     for i, c in enumerate(cands):
+        b = is_blocked(c, names)
+        if b:
+            out.append({"no": i, "n": c.get("n"), "blocked": b, "same": None})
+            continue
         best = None
         for where, r in pool:
             j = r["data"]
@@ -103,7 +121,11 @@ if __name__ == "__main__":
     elif a and a[0] == "plan":
         res = plan(load(a[1]), day(a[2]) if len(a) > 2 else today)
     elif a and a[0] == "match":
-        res = match(load(a[1]), load(a[2]), json.load(open(a[3], encoding="utf-8")))
+        res = match(load(a[1]), load(a[2]), json.load(open(a[3], encoding="utf-8")), block_names(a[4]))
+    elif a and a[0] == "blocked":
+        names = block_names(a[2])
+        res = [{"id": r["id"], "version": r.get("version"), "n": r["data"].get("n"), "by": is_blocked(r["data"], names)}
+               for r in load(a[1]) if r["data"].get("pub") and is_blocked(r["data"], names)]
     else:
         sys.exit(__doc__)
     print(json.dumps(res, ensure_ascii=False, indent=1))
