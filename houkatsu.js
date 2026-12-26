@@ -2297,17 +2297,17 @@ const D={"at":"2026年12月26日","cities":["尼崎市","伊丹市","西宮市",
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const canPrint=ROOT.dataset.print!=='0';
 ROOT.innerHTML=`<style>
-#hks{color-scheme:light;--bg:#fff;--ink:#2a211a;--sub:#635749;--line:#e9e2d9;--band:#6b4423;--coral:#d9472f;--chip:#f6f1ea;--ok:#0f6b50;--okbg:#e3f5ee;--warn:#7a4f00;--warnbg:#fff3d6;background:var(--bg);color:var(--ink);font:17px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+#hks{color-scheme:light;--bg:#fff;--ink:#333;--sub:#666;--line:#e8dcc0;--band:#8c6d2c;--coral:#c9501f;--chip:#fbf6ea;--ok:#0f6b50;--okbg:#e3f5ee;--warn:#7a4f00;--warnbg:#fff3d6;background:var(--bg);color:var(--ink);font:17px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
 #hks *{box-sizing:border-box;min-width:0}#hks [hidden]{display:none!important}
 #hks :is(h1,h2,h3){border:0;padding:0;background:none;letter-spacing:normal;text-align:left;font-family:inherit}#hks :is(h1,h2,h3)::before,#hks :is(h1,h2,h3)::after{content:none}#hks :is(ul,dl,dt,dd,figure,p,li){background:none;border:0;box-shadow:none}#hks :is(li,dt,dd)::before{content:none}#hks button{appearance:none;letter-spacing:normal;text-transform:none;box-shadow:none}
 #hks .w{max-width:960px;margin:0 auto;padding:0 max(4vw,16px)}
 #hks .top{background:var(--band);color:#fff;padding:28px 0 34px}
-#hks h1{margin:0 0 6px;font-size:clamp(26px,4.6vw,38px);line-height:1.2;color:#fff}
-#hks .top p{margin:0;color:#f6eadb;max-width:44em}
-#hks h2{font-size:21px;margin:28px 0 10px;line-height:1.35}
-#hks .find{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:-18px;box-shadow:0 8px 24px rgba(60,40,20,.10)}
+#hks h1{font-weight:900;margin:0 0 6px;font-size:clamp(26px,4.6vw,38px);line-height:1.2;color:#fff}
+#hks .top p{margin:0;color:#fdf6e6;max-width:44em}
+#hks h2{color:var(--ink);font-size:21px;margin:28px 0 10px;line-height:1.35}
+#hks .find{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:-18px;box-shadow:0 8px 24px rgba(90,74,31,.10)}
 #hks label{font-weight:700;display:block}
-#hks input{width:100%;font:inherit;font-size:18px;min-height:54px;border:2px solid #ad9d8a;border-radius:12px;padding:8px 14px;margin-top:6px;background:#fff;color:var(--ink)}
+#hks input{width:100%;font:inherit;font-size:18px;min-height:54px;border:2px solid #b9a06a;border-radius:12px;padding:8px 14px;margin-top:6px;background:#fff;color:var(--ink)}
 #hks .hint{font-size:14px;color:var(--sub);margin:6px 0 0}
 #hks .or{display:flex;align-items:center;gap:12px;color:var(--sub);font-size:15px;margin:18px 0 10px}#hks .or::before,#hks .or::after{content:"";flex:1;border-top:1px solid var(--line)}
 #hks .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -2322,17 +2322,17 @@ ROOT.innerHTML=`<style>
 #hks .card .cond{background:var(--band);color:#fff;padding:8px 18px;font-weight:700}
 #hks .card .in{padding:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px}
 #hks .card h3{margin:0;font-size:23px;line-height:1.3}
-#hks .tel{font-size:30px;font-weight:700;color:var(--coral);text-decoration:none;line-height:1.3;white-space:nowrap}
+#hks .tel{font-size:30px;font-weight:700;color:var(--coral)!important;text-decoration:none;line-height:1.3;white-space:nowrap}
 #hks dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:10px 0 0}#hks dt{color:var(--sub)}#hks dd{margin:0}
 #hks .qrs{display:flex;gap:14px}#hks .qrs figure{margin:0;text-align:center;font-size:14px;color:var(--sub);width:124px}#hks .qrs img{display:block;width:124px;height:124px;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff}
 #hks .btn{display:inline-flex;align-items:center;border:2px solid var(--coral);color:var(--coral);background:#fff;border-radius:12px;padding:8px 18px;min-height:46px;font-weight:700;text-decoration:none}
 #hks .win{background:var(--chip);border-radius:14px;padding:14px 18px;margin-top:16px}#hks .win p{margin:0}
 #hks .note{font-size:14px;color:var(--sub);line-height:1.75}#hks .note li{margin:4px 0}#hks .note a{color:inherit;overflow-wrap:anywhere}
 #hks .warn2{color:var(--warn);font-weight:700}
-#hks .mb{margin:12px 0 0}#hks .call{display:none}#hks .wtel{font-weight:700;color:var(--coral);font-size:20px;white-space:nowrap}
+#hks .mb{margin:12px 0 0}#hks .call{display:none}#hks .wtel{font-weight:700;color:var(--coral)!important;font-size:20px;white-space:nowrap}
 #hks .area{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}#hks .area b{display:block;font-size:14px;color:var(--sub);margin-bottom:4px}#hks .area ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;line-height:1.6}#hks .area li{margin:0;overflow-wrap:anywhere}
 #hks .urls{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px;font-size:15px}#hks .urls p{margin:0 0 8px}#hks .urls b{display:block;font-size:14px;color:var(--sub)}#hks .urls a{color:#1a56b0;overflow-wrap:anywhere}
-@media (hover:none) and (pointer:coarse){#hks .tel{display:block;background:var(--coral);color:#fff;border-radius:14px;padding:10px 18px 12px;margin:10px 0 0;text-align:center}#hks .call{display:block;font-size:15px;font-weight:400}#hks .wtel{display:inline-flex;align-items:center;min-height:48px}}
+@media (hover:none) and (pointer:coarse){#hks .tel{display:block;background:var(--coral);color:#fff!important;border-radius:14px;padding:10px 18px 12px;margin:10px 0 0;text-align:center}#hks .call{display:block;font-size:15px;font-weight:400}#hks .wtel{display:inline-flex;align-items:center;min-height:48px}}
 @media(max-width:640px){#hks .card .in{grid-template-columns:minmax(0,1fr)}#hks .qrs{justify-content:center}#hks .tel{font-size:28px}}
 .hks-paper{display:none}
 @media print{body.hks-p>*:not(.hks-paper){display:none!important}body.hks-p .hks-paper{display:block}.hks-paper #hks{font-size:12pt}.hks-paper .btn,.hks-paper .area,.hks-paper .urls{display:none!important}.hks-paper .card{break-inside:avoid}@page{size:A4;margin:14mm}}
