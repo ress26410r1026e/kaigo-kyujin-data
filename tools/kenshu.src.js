@@ -1,4 +1,4 @@
-/* 資格取得のための研修検索（兵庫県内・乗京さん専用）— 作成：乗京
+/* 資格取得のための研修検索（兵庫県内・管理者専用）
    kenshu.html から読み込みます。データは kenshu.enc.json（パスワードで暗号化）。 */
 (function(){
 const ROOT=document.getElementById('kns');if(!ROOT)return;
@@ -74,7 +74,7 @@ const addM=(m,n)=>{let[y,mm]=m.split('-').map(Number);mm+=n;while(mm>12){mm-=12;
 const jd=s=>{if(!s)return '';const p=s.split('-').map(Number);return p.length>=3?`${p[0]}年${p[1]}月${p[2]}日`:`${p[0]}年${p[1]}月`};
 
 ROOT.innerHTML=`<div class="wrap">${KIT.nav(ROOT,'kenshu')}</div>
-<div id="gate"><form id="gform" class="gbox" autocomplete="off"><h1>資格取得の研修検索（兵庫県内）</h1><p>乗京さん専用のページです。パスワードを入れてください。</p>
+<div id="gate"><form id="gform" class="gbox" autocomplete="off"><h1>資格取得の研修検索（兵庫県内）</h1><p>管理者専用のページです。パスワードを入れてください。</p>
 <label for="gpw">パスワード</label><input id="gpw" type="password" required autocomplete="current-password"><button type="submit" id="gbtn">ひらく</button><p id="gmsg" role="alert"></p></form></div>
 <div id="app" hidden>
 <header><div class="wrap"><h1>資格取得の研修をさがす（兵庫県内）</h1>
@@ -100,7 +100,7 @@ ROOT.innerHTML=`<div class="wrap">${KIT.nav(ROOT,'kenshu')}</div>
 <div class="sum"><div><b id="cnt">0</b> 件 <span class="what" id="what"></span></div><button class="reset" id="reset" type="button">条件をすべて解除</button></div>
 ${KIT.printPanel('')}
 <div class="grid" id="list"></div>
-<p class="note">【この検索について】公開されている資料から読み取った内容です。日程・会場・受講料は変わることがあります。申込や案内の前に、必ず「掲載元を見る」から確かめてください。作成：乗京</p>
+<p class="note">【この検索について】公開されている資料から読み取った内容です。日程・会場・受講料は変わることがあります。申込や案内の前に、必ず「掲載元を見る」から確かめてください。</p>
 ${KIT.nav(ROOT,'kenshu')}
 </div></div>`;
 KIT.addAi(ROOT);

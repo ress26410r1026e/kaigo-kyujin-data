@@ -1,4 +1,4 @@
-/* 介護の資格取得助成の検索（兵庫県内）— 作成：乗京
+/* 介護の資格取得助成の検索（兵庫県内）
    WordPressのページに <div id="kjs" data-kyujin="求人検索ページのURL" data-josei="このページのURL"></div> と、
    このファイルを読み込む <script> を置いて使います。データは josei.json（公開情報・暗号化なし）から読み込みます。 */
 (function(){
@@ -2295,7 +2295,7 @@ var qrcode = function() {
 
 // （AMD/CommonJS への書き出し部分は、ホームページ側の読み込み方式とぶつからないよう削除）
 
-/* 共通部品（戻るボタン・お気に入り・A4に8件の印刷）— 作成：乗京
+/* 共通部品（戻るボタン・お気に入り・A4に8件の印刷）
    tools/build_js.py で josei.js と app-v2.js に埋め込みます。 */
 const KIT=(()=>{
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -2442,7 +2442,7 @@ function openPrint(o){
   for(let p=0;p<pages;p++){
     h+=`<section class="pp${per===4?' p4':''}">`;
     for(let i=0;i<per;i++){const it=o.items[p*per+i];h+=it?`<article class="cell"><div class="cb">${o.cell(it)}</div></article>`:'<div class="cell blank"></div>'}
-    h+=`<div class="pf"><span>${esc(o.title)}　印刷日：${ds}</span><span>作成：乗京　${p+1} / ${pages}</span></div></section>`;
+    h+=`<div class="pf"><span>${esc(o.title)}　印刷日：${ds}</span><span>${p+1} / ${pages}</span></div></section>`;
   }
   h+='</div>';
   const pv=document.createElement('div');pv.className='kitpv';pv.setAttribute('role','dialog');pv.setAttribute('aria-modal','true');pv.setAttribute('aria-label','印刷の確認');pv.innerHTML=h;
@@ -2476,7 +2476,7 @@ async function downloadPdf(pv,o,ymd){
     pg.style.zoom='';
     const {jsPDF}=window.jspdf;
     const pdf=new jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
-    pdf.setProperties({title:o.title,author:'乗京',creator:'乗京',subject:o.label});
+    pdf.setProperties({title:o.title,subject:o.label});
     const pages=[...pv.querySelectorAll('.pp')];
     for(let i=0;i<pages.length;i++){
       prog.textContent=`PDFを作っています…（${i+1} / ${pages.length} 枚目）`;
@@ -2606,7 +2606,7 @@ ROOT.innerHTML=`<div class="wrap">${KIT.nav(ROOT,'josei')}</div>
 <div class="sum"><div><b id="cnt">0</b> 件 <span class="what" id="what"></span></div><button class="reset" id="reset" type="button">条件をすべて解除</button></div>
 ${KIT.printPanel(4)}
 <div class="grid" id="list"><p class="loading">読み込んでいます…</p></div>
-<p class="note">【この検索について】兵庫県と県内41市町の公式ホームページなどを、<span id="chk"></span>に調べてまとめたものです。金額や条件は掲載元の表示を要約しています。予算に達して受付が終わっている場合や、年度が替わって内容が変わる場合があります。利用の前に必ず掲載元と担当窓口で確かめてください。作成：乗京</p>
+<p class="note">【この検索について】兵庫県と県内41市町の公式ホームページなどを、<span id="chk"></span>に調べてまとめたものです。金額や条件は掲載元の表示を要約しています。予算に達して受付が終わっている場合や、年度が替わって内容が変わる場合があります。利用の前に必ず掲載元と担当窓口で確かめてください。</p>
 ${KIT.nav(ROOT,'josei')}
 </div>`;
 KIT.addAi(ROOT);

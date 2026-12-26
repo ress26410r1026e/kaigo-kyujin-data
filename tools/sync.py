@@ -1,4 +1,4 @@
-"""求人データを暗号化して data.enc.json を作る（毎週の自動更新で使用）。作成：乗京
+"""求人データを暗号化して data.enc.json を作る（毎週の自動更新で使用）。
 
 使い方：
   KKS_PASSWORD=閲覧パスワード python3 tools/sync.py jobs.json

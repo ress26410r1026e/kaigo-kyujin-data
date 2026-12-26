@@ -1,4 +1,4 @@
-/* 介護の資格取得助成の検索（兵庫県内）— 作成：乗京
+/* 介護の資格取得助成の検索（兵庫県内）
    WordPressのページに <div id="kjs" data-kyujin="求人検索ページのURL" data-josei="このページのURL"></div> と、
    このファイルを読み込む <script> を置いて使います。データは josei.json（公開情報・暗号化なし）から読み込みます。 */
 (function(){
@@ -108,7 +108,7 @@ ROOT.innerHTML=`<div class="wrap">${KIT.nav(ROOT,'josei')}</div>
 <div class="sum"><div><b id="cnt">0</b> 件 <span class="what" id="what"></span></div><button class="reset" id="reset" type="button">条件をすべて解除</button></div>
 ${KIT.printPanel(4)}
 <div class="grid" id="list"><p class="loading">読み込んでいます…</p></div>
-<p class="note">【この検索について】兵庫県と県内41市町の公式ホームページなどを、<span id="chk"></span>に調べてまとめたものです。金額や条件は掲載元の表示を要約しています。予算に達して受付が終わっている場合や、年度が替わって内容が変わる場合があります。利用の前に必ず掲載元と担当窓口で確かめてください。作成：乗京</p>
+<p class="note">【この検索について】兵庫県と県内41市町の公式ホームページなどを、<span id="chk"></span>に調べてまとめたものです。金額や条件は掲載元の表示を要約しています。予算に達して受付が終わっている場合や、年度が替わって内容が変わる場合があります。利用の前に必ず掲載元と担当窓口で確かめてください。</p>
 ${KIT.nav(ROOT,'josei')}
 </div>`;
 KIT.addAi(ROOT);

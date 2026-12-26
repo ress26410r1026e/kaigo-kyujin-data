@@ -15,7 +15,7 @@
 - `tools/kit.js`：両方で使う共通部品。`python3 tools/build_js.py` で josei.js と app-v2.js に埋め込みます
 - `tools/build_josei.py`：調査結果から josei.json を作ります
 
-## 研修検索（乗京さん専用・パスワード付き）
+## 研修検索（管理者専用・パスワード付き）
 
 - `kenshu.html` / `kenshu.js`：兵庫県内の緩和型ヘルパー・初任者研修・実務者研修の開講日と会場をさがす画面（検索エンジンには出しません）
 - `kenshu.enc.json`：講座データ（パスワードで暗号化）

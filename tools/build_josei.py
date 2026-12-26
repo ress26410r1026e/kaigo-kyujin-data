@@ -1,4 +1,4 @@
-"""助成制度の調査結果（JSON配列）から josei.json を作る。作成：乗京
+"""助成制度の調査結果（JSON配列）から josei.json を作る。
 使い方：python3 tools/build_josei.py 調査1.json 調査2.json ... （確認日 YYYY-MM-DD は環境変数 CHK）
 """
 import hashlib, json, os, re, sys, datetime

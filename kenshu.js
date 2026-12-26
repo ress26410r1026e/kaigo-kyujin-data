@@ -1,4 +1,4 @@
-/* 資格取得のための研修検索（兵庫県内・乗京さん専用）— 作成：乗京
+/* 資格取得のための研修検索（兵庫県内・管理者専用）
    kenshu.html から読み込みます。データは kenshu.enc.json（パスワードで暗号化）。 */
 (function(){
 const ROOT=document.getElementById('kns');if(!ROOT)return;
@@ -2293,7 +2293,7 @@ var qrcode = function() {
 
 // （AMD/CommonJS への書き出し部分は、ホームページ側の読み込み方式とぶつからないよう削除）
 
-/* 共通部品（戻るボタン・お気に入り・A4に8件の印刷）— 作成：乗京
+/* 共通部品（戻るボタン・お気に入り・A4に8件の印刷）
    tools/build_js.py で josei.js と app-v2.js に埋め込みます。 */
 const KIT=(()=>{
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -2440,7 +2440,7 @@ function openPrint(o){
   for(let p=0;p<pages;p++){
     h+=`<section class="pp${per===4?' p4':''}">`;
     for(let i=0;i<per;i++){const it=o.items[p*per+i];h+=it?`<article class="cell"><div class="cb">${o.cell(it)}</div></article>`:'<div class="cell blank"></div>'}
-    h+=`<div class="pf"><span>${esc(o.title)}　印刷日：${ds}</span><span>作成：乗京　${p+1} / ${pages}</span></div></section>`;
+    h+=`<div class="pf"><span>${esc(o.title)}　印刷日：${ds}</span><span>${p+1} / ${pages}</span></div></section>`;
   }
   h+='</div>';
   const pv=document.createElement('div');pv.className='kitpv';pv.setAttribute('role','dialog');pv.setAttribute('aria-modal','true');pv.setAttribute('aria-label','印刷の確認');pv.innerHTML=h;
@@ -2474,7 +2474,7 @@ async function downloadPdf(pv,o,ymd){
     pg.style.zoom='';
     const {jsPDF}=window.jspdf;
     const pdf=new jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
-    pdf.setProperties({title:o.title,author:'乗京',creator:'乗京',subject:o.label});
+    pdf.setProperties({title:o.title,subject:o.label});
     const pages=[...pv.querySelectorAll('.pp')];
     for(let i=0;i<pages.length;i++){
       prog.textContent=`PDFを作っています…（${i+1} / ${pages.length} 枚目）`;
@@ -2572,7 +2572,7 @@ const addM=(m,n)=>{let[y,mm]=m.split('-').map(Number);mm+=n;while(mm>12){mm-=12;
 const jd=s=>{if(!s)return '';const p=s.split('-').map(Number);return p.length>=3?`${p[0]}年${p[1]}月${p[2]}日`:`${p[0]}年${p[1]}月`};
 
 ROOT.innerHTML=`<div class="wrap">${KIT.nav(ROOT,'kenshu')}</div>
-<div id="gate"><form id="gform" class="gbox" autocomplete="off"><h1>資格取得の研修検索（兵庫県内）</h1><p>乗京さん専用のページです。パスワードを入れてください。</p>
+<div id="gate"><form id="gform" class="gbox" autocomplete="off"><h1>資格取得の研修検索（兵庫県内）</h1><p>管理者専用のページです。パスワードを入れてください。</p>
 <label for="gpw">パスワード</label><input id="gpw" type="password" required autocomplete="current-password"><button type="submit" id="gbtn">ひらく</button><p id="gmsg" role="alert"></p></form></div>
 <div id="app" hidden>
 <header><div class="wrap"><h1>資格取得の研修をさがす（兵庫県内）</h1>
@@ -2598,7 +2598,7 @@ ROOT.innerHTML=`<div class="wrap">${KIT.nav(ROOT,'kenshu')}</div>
 <div class="sum"><div><b id="cnt">0</b> 件 <span class="what" id="what"></span></div><button class="reset" id="reset" type="button">条件をすべて解除</button></div>
 ${KIT.printPanel('')}
 <div class="grid" id="list"></div>
-<p class="note">【この検索について】公開されている資料から読み取った内容です。日程・会場・受講料は変わることがあります。申込や案内の前に、必ず「掲載元を見る」から確かめてください。作成：乗京</p>
+<p class="note">【この検索について】公開されている資料から読み取った内容です。日程・会場・受講料は変わることがあります。申込や案内の前に、必ず「掲載元を見る」から確かめてください。</p>
 ${KIT.nav(ROOT,'kenshu')}
 </div></div>`;
 KIT.addAi(ROOT);

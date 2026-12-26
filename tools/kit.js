@@ -1,4 +1,4 @@
-/* 共通部品（戻るボタン・お気に入り・A4に8件の印刷）— 作成：乗京
+/* 共通部品（戻るボタン・お気に入り・A4に8件の印刷）
    tools/build_js.py で josei.js と app-v2.js に埋め込みます。 */
 const KIT=(()=>{
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -145,7 +145,7 @@ function openPrint(o){
   for(let p=0;p<pages;p++){
     h+=`<section class="pp${per===4?' p4':''}">`;
     for(let i=0;i<per;i++){const it=o.items[p*per+i];h+=it?`<article class="cell"><div class="cb">${o.cell(it)}</div></article>`:'<div class="cell blank"></div>'}
-    h+=`<div class="pf"><span>${esc(o.title)}　印刷日：${ds}</span><span>作成：乗京　${p+1} / ${pages}</span></div></section>`;
+    h+=`<div class="pf"><span>${esc(o.title)}　印刷日：${ds}</span><span>${p+1} / ${pages}</span></div></section>`;
   }
   h+='</div>';
   const pv=document.createElement('div');pv.className='kitpv';pv.setAttribute('role','dialog');pv.setAttribute('aria-modal','true');pv.setAttribute('aria-label','印刷の確認');pv.innerHTML=h;
@@ -179,7 +179,7 @@ async function downloadPdf(pv,o,ymd){
     pg.style.zoom='';
     const {jsPDF}=window.jspdf;
     const pdf=new jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
-    pdf.setProperties({title:o.title,author:'乗京',creator:'乗京',subject:o.label});
+    pdf.setProperties({title:o.title,subject:o.label});
     const pages=[...pv.querySelectorAll('.pp')];
     for(let i=0;i<pages.length;i++){
       prog.textContent=`PDFを作っています…（${i+1} / ${pages.length} 枚目）`;
